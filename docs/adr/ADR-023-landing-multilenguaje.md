@@ -76,10 +76,27 @@ Estados Unidos.
 - Una prueba valida cada traducción contra el esquema del panel (largos y campos) y contra los
   límites de niveles y preguntas.
 
+### Respaldo sin publicación (corrección del 28/11/2026)
+
+En producción todavía **no hay ninguna publicación** (`/public/content` responde 404). En ese caso la
+web usa su contenido de respaldo (`FALLBACK_CONTENT` en `apps/web/src/content.ts`), que estaba solo en
+español: en `/en/`, `/pt/` y `/de/` se traducían únicamente los textos fijos de la interfaz.
+
+- El respaldo de cada idioma se arma con **el mismo borrador del seed** (`apps/api/prisma/i18n/*.json`),
+  importado en el build: una sola fuente para la base y para la web.
+- Lo compartido (imágenes, destinos del menú, teléfono, WhatsApp, correo) sale siempre del español,
+  igual que en la API.
+- Los niveles de servicio del respaldo ahora salen de `es.json` (antes estaban repetidos en el código y
+  no coincidían con la base).
+- `provisional: false` en el respaldo: el cliente aprobó la landing. Sin aviso ni `noindex`.
+- Con una publicación, manda lo publicado (sin cambios).
+
 ## Consecuencias y pendientes
 
-- **Revisión nativa obligatoria** antes de quitar "Contenido provisorio": textos de contrato, fondos
-  y privacidad sobre todo.
+- **Aprobación del cliente (28/11/2026):** se quita el aviso de vista previa. En la base,
+  *Ajustes generales → Contenido provisorio* sigue marcado: hay que desmarcarlo en el panel antes de
+  publicar, o el aviso vuelve con la primera publicación.
+- **Revisión nativa recomendada** (P-19): textos de contrato, fondos y privacidad sobre todo.
 - **Logo:** dice "Gestión de Propiedades" dentro de la imagen y se muestra igual en todos los idiomas.
 - **Política de privacidad y términos:** cada idioma puede tener su propio enlace (en el pie). Si
   falta, se usa el del español.

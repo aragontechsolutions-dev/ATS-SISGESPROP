@@ -89,6 +89,8 @@ distancia.
 
 **Ajustes generales → "Contenido provisorio".** Mientras esté marcado, la web muestra un aviso de
 vista previa y Google no la indexa. **Desmárquelo solo cuando todos los textos estén aprobados.**
+El cliente aprobó la landing el 28/11/2026: hay que **desmarcarlo y publicar**. Si no se desmarca, el
+aviso vuelve a aparecer con la primera publicación, porque el valor guardado en la base sigue marcado.
 
 **Imágenes.** El selector muestra dos grupos: las **imágenes subidas** en la pestaña *Imágenes*
 (ver la sección 3.1) y las 16 **imágenes de la web**, o "Sin imagen". Al elegir una aparece una vista
@@ -129,7 +131,8 @@ En *Contenidos* hay cuatro pestañas: **Español · English · Português · Deu
   Si un idioma no tiene preguntas, se muestran las del español. Los testimonios se cargan solo en
   español.
 - Las traducciones iniciales al inglés, portugués y alemán son un **borrador**: deben revisarlas el
-  cliente o una persona nativa **antes de quitar "Contenido provisorio"**.
+  cliente o una persona nativa. El cliente aprobó la landing el 28/11/2026; la revisión nativa
+  queda pendiente (P-19).
 - Si cambia un texto en español, **actualice también su traducción** en cada idioma: la web no lo
   hace sola.
 - Las consultas indican en qué **idioma** llegaron (columna *Idioma* del CSV), para responder en ese
