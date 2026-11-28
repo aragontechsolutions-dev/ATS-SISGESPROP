@@ -159,6 +159,8 @@ export async function insertAdmin(prisma: PrismaService, id: string, email = 'ad
 export function seedContentSections(): Record<string, unknown> {
   const sql = readFileSync(new URL('../../prisma/seed.sql', import.meta.url), 'utf8');
   const out: Record<string, unknown> = {};
-  for (const m of sql.matchAll(/'([a-z]+)', 'main', '(.*?)'::jsonb/g)) out[m[1]!] = JSON.parse(m[2]!);
+  // Solo las inserciones en español: "(gen_random_uuid(), 'seccion', 'main', '{...}'::jsonb". Las
+  // traducciones del seed llevan el idioma después de 'main' y no coinciden.
+  for (const m of sql.matchAll(/\(gen_random_uuid\(\), '([a-z]+)', 'main', '(\{.*?\})'::jsonb/g)) out[m[1]!] = JSON.parse(m[2]!);
   return out;
 }

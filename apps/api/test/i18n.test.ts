@@ -11,7 +11,8 @@ import {
   signToken,
   testConfig,
 } from './helpers.ts';
-import { mergeTranslation } from '../src/admin/content/content-schema.ts';
+import { readFileSync } from 'node:fs';
+import { isContentSection, mergeTranslation, validateSection } from '../src/admin/content/content-schema.ts';
 
 /** Etapa L2 (ADR-023): contenido por idioma con el español como original y respaldo. */
 
@@ -170,4 +171,35 @@ describe('API de contenidos por idioma', { skip }, () => {
     assert.equal((await post({ ...lead, email: 'c@example.de' })).status, 201);
     assert.equal((await ctx.prisma.lead.findFirst({ where: { email: 'c@example.de' } }))?.locale, null);
   });
+});
+
+describe('borrador de traducciones del seed (prisma/i18n): cumplen el mismo esquema que el panel', () => {
+  const dir = new URL('../../prisma/i18n/', import.meta.url);
+  const es = JSON.parse(readFileSync(new URL('es.json', dir), 'utf8'));
+  for (const locale of ['en', 'pt', 'de']) {
+    const tr = JSON.parse(readFileSync(new URL(`${locale}.json`, dir), 'utf8'));
+    it(`${locale}: cada sección es válida (largos, campos) y conserva lo compartido del español`, () => {
+      for (const [section, value] of Object.entries(tr.sections)) {
+        assert.ok(isContentSection(section), section);
+        const merged = mergeTranslation(section, es.sections[section], value as Record<string, unknown>);
+        const r = validateSection(section, merged);
+        assert.ok(r.ok, `${locale}.${section}: ${r.ok ? '' : r.errors.join('; ')}`);
+      }
+    });
+    it(`${locale}: niveles y preguntas dentro de los límites del panel`, () => {
+      assert.equal(tr.levels.length, 3);
+      for (const l of tr.levels) {
+        assert.ok(l.name.length >= 3 && l.name.length <= 80, `nivel ${l.level}: nombre`);
+        assert.ok(l.description.length >= 3 && l.description.length <= 400, `nivel ${l.level}: descripción ${l.description.length}`);
+        assert.ok(l.items.length <= 10 && l.items.every((i: string) => i.length >= 2 && i.length <= 160), `nivel ${l.level}: ítems`);
+      }
+      assert.equal(tr.faq.length, es.faq.length);
+      for (const f of tr.faq) {
+        assert.ok(f.question.length >= 5 && f.question.length <= 200, f.question);
+        assert.ok(f.answer.length >= 5 && f.answer.length <= 2000, f.question);
+      }
+      for (const cat of Object.values(tr.faqCategories) as string[]) assert.ok(cat.length >= 2 && cat.length <= 60, cat);
+      assert.deepEqual(Object.keys(tr.faqCategories).sort(), [...new Set(es.faq.map((f: { category: string }) => f.category))].sort());
+    });
+  }
 });

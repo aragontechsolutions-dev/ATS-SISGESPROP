@@ -1,0 +1,166 @@
+{
+  "_note": "BORRADOR de traducción al inglés (28/11/2026) para revisión del cliente o de una persona nativa. Fuente: es.json. Regenerar el seed: python3 apps/api/prisma/i18n/generate-seed.py",
+  "sections": {
+    "seo": {
+      "title": "Property management and administration in Uruguay",
+      "description": "We manage, supervise and look after properties in Maldonado, Punta del Este and selected areas of Uruguay. Documented management, wherever you are."
+    },
+    "nav": {
+      "items": [
+        { "label": "Services", "href": "#servicios" },
+        { "label": "Log", "href": "#bitacora" },
+        { "label": "How we work", "href": "#transparencia" },
+        { "label": "Coverage", "href": "#cobertura" },
+        { "label": "Estimator", "href": "#cotizador" },
+        { "label": "FAQ", "href": "#preguntas" },
+        { "label": "Contact", "href": "#contacto" }
+      ]
+    },
+    "hero": {
+      "title": "Comprehensive property management and asset care in Uruguay",
+      "subtitle": "We manage, supervise and look after properties so that their owners have peace of mind, control and support, wherever they are.",
+      "complement": "We take care of the administration, maintenance and supervision of your property. We coordinate professionals, control expenses and document every action so that you have clear information and peace of mind at all times.",
+      "cta": "Request a proposal",
+      "secondaryCta": "Calculate my fee",
+      "slogan": "Your property, our commitment.",
+      "badges": ["Professional, documented management", "For owners in Uruguay and abroad"],
+      "image": "casa-frente-mar"
+    },
+    "services": {
+      "eyebrow": "Services",
+      "title": "Three service levels, depending on what your property needs",
+      "intro": "Simple, comparable levels that can be combined with complementary services. Every proposal is tailored to your property’s needs."
+    },
+    "transparency": {
+      "eyebrow": "How we work",
+      "title": "Operational transparency",
+      "items": [
+        { "title": "Clear accounts", "text": "Your property’s funds are kept separate from our fees, with every transaction recorded and accounted for." },
+        { "title": "Spending limits", "text": "We agree with you, in writing, on the amount we may spend without prior consultation. Above that limit, we always ask for your approval. In an emergency that puts people or property at risk, we act to contain the damage and inform you as soon as possible." },
+        { "title": "Regular reports", "text": "You receive reports with photos, expenses and receipts, as often as agreed in your contract." },
+        { "title": "Documented records", "text": "Visits, incidents, interventions and relevant situations are documented, with date, person in charge and evidence." }
+      ]
+    },
+    "coverage": {
+      "eyebrow": "Coverage",
+      "title": "Property management in Maldonado, Punta del Este and selected areas of Uruguay",
+      "text": "Our operations are focused on Maldonado and Punta del Este, and we can serve other locations depending on the property and the scope of the service.",
+      "viaticoNote": "The distance is an estimate: a straight line corrected by a route factor. The final amount is confirmed in the personalised proposal."
+    },
+    "quoter": {
+      "eyebrow": "Estimator",
+      "title": "Calculate a preliminary estimate of your fee",
+      "intro": "Three steps: property type, service level and location.",
+      "disclaimer": "Preliminary estimate in US dollars, excluding VAT. It is not a final quote: the final amount is confirmed in a personalised proposal.",
+      "cta": "Request a personalised proposal"
+    },
+    "contact": {
+      "eyebrow": "Contact",
+      "title": "Request a proposal",
+      "text": "Tell us about your property and your needs. We assess the case, arrange a conversation and prepare a tailored service proposal for you.",
+      "phone": null,
+      "whatsapp": null,
+      "email": null,
+      "address": null
+    },
+    "complementary": {
+      "eyebrow": "Complementary services",
+      "title": "Services that can be added to any level",
+      "intro": "They are contracted separately, with scope, responsibilities and budget agreed in advance.",
+      "items": [
+        { "title": "Open Doors", "text": "Scheduled visits to air the property and renew the indoor air, as often as agreed and depending on the weather, security and condition of the property. It does not replace a technical damp survey.", "image": "living-hogar" },
+        { "title": "Arrival preparation", "text": "Getting the property ready and coordinating services before you arrive.", "image": "cocina-parrillero" },
+        { "title": "High-season management", "text": "Management of the property while it is used by third parties in high season, with a scope defined in a specific agreement.", "image": "penthouse-terraza" },
+        { "title": "Maintenance and suppliers", "text": "Coordination of preventive and corrective maintenance, and of specialised suppliers, within the contracted scope.", "image": "inspeccion-tablero" },
+        { "title": "Outdoor areas", "text": "Coordination of pool, gardening, cleaning and additional areas.", "image": "casa-piedra-campo" },
+        { "title": "Works and renovations", "text": "Coordination and follow-up of works and renovations, with budget, scope and responsibilities expressly agreed.", "image": "inspeccion-exterior-tablet" }
+      ],
+      "note": "Complementary services are quoted separately."
+    },
+    "bitacora": {
+      "eyebrow": "Digital management",
+      "title": "Every property has its own history. Every action is recorded.",
+      "text": "At PRIVAT we believe that transparent management requires documented information. That is why each property will have a digital log in which we record incidents, visits, interventions, observations and relevant situations, with date, person in charge and evidence.",
+      "items": [
+        { "title": "Visits and inspections", "text": "Date, reason, observations and results." },
+        { "title": "Incidents", "text": "Defects, anomalies, damage and unexpected situations." },
+        { "title": "Maintenance", "text": "Work carried out, interventions and recommendations." },
+        { "title": "Suppliers", "text": "Visits, diagnoses, quotes and completed work." },
+        { "title": "Communications and documents", "text": "Authorisations, photos, documents and receipts." }
+      ],
+      "note": "Coming soon: client access to the platform to view the up-to-date history of their property from anywhere.",
+      "image": "inspeccion-cocina"
+    },
+    "faqsection": {
+      "eyebrow": "Frequently asked questions",
+      "title": "Frequently asked questions",
+      "intro": "The questions most often asked by owners considering entrusting us with their property.",
+      "closingTitle": "Do you have another question?",
+      "closingText": "Every property has its own needs. If you didn’t find the answer you were looking for, our team is available to advise you and help you find the right solution.",
+      "closingCta": "Contact us"
+    }
+  },
+  "levels": [
+    {
+      "level": 1,
+      "name": "Caretaker / Periodic checks",
+      "description": "Inspection rounds, post-season checks, key custody and immediate notice. Ideal for houses that stay closed.",
+      "items": ["Inspection rounds", "Post-season checks", "Key custody", "Immediate notice"]
+    },
+    {
+      "level": 2,
+      "name": "Comprehensive administration",
+      "description": "Timely payment of utilities and local taxes (UTE electricity, OSE water, property tax and primary-school tax), staff management with BPS (social security) and monthly accounts.",
+      "items": ["Payment of UTE, OSE, property tax (Contribución Inmobiliaria) and primary-school tax", "Staff management with BPS (social security)", "Monthly accounts"]
+    },
+    {
+      "level": 3,
+      "name": "Technical property management",
+      "description": "Everything above plus an initial building-defects survey, a 24-month preventive maintenance plan, a projected annual budget and management of minor works or renovations.",
+      "items": ["Everything in level 2", "Initial building-defects survey", "24-month preventive maintenance plan", "Projected annual budget", "Management of minor works or renovations"]
+    }
+  ],
+  "faqCategories": {
+    "Sobre PRIVAT y sus servicios": "About PRIVAT and its services",
+    "Administración y gestión": "Administration and management",
+    "Propietarios en el exterior": "Owners living abroad",
+    "Mantenimiento y reparaciones": "Maintenance and repairs",
+    "Costos y contratación": "Costs and contracts",
+    "Confianza y seguridad": "Trust and security",
+    "Plataforma y seguimiento digital": "Platform and digital tracking"
+  },
+  "faq": [
+    { "question": "What is PRIVAT and what does it do?", "answer": "PRIVAT is a company specialising in property management and administration. We coordinate, supervise and manage the needs of each property, aiming to preserve its value, optimise how it runs and give its owners peace of mind." },
+    { "question": "What kinds of properties does PRIVAT manage?", "answer": "We work with apartments, houses, residences, holiday properties and other real estate. We adapt our services to the particular characteristics and needs of each property." },
+    { "question": "Does PRIVAT only work in Punta del Este?", "answer": "Our area of operation is centred on Maldonado and Punta del Este, although we can assess requests from other locations in Uruguay depending on the property and the service required." },
+    { "question": "How is PRIVAT different from a traditional real estate agency?", "answer": "Our approach focuses on managing and preserving properties. We don’t stop at a property transaction: we aim to build an ongoing relationship with the owner, taking care of the operational, administrative and maintenance aspects of their property." },
+    { "question": "Which services can I hire?", "answer": "We offer different services that can be hired individually or as a comprehensive proposal. These include:\n• Administration and tracking of expenses.\n• Control of bills and due dates.\n• Regular inspections of the property.\n• Supervision of the property’s general condition.\n• Coordination of maintenance and repairs.\n• Management of suppliers and technical services.\n• Cleaning and preparation.\n• Garden and pool maintenance.\n• Response to and coordination of unexpected events.\n• Comprehensive management of properties used by third parties during the high season in Punta del Este.\n• Preparing the property for the owners’ arrival.\nEach proposal is tailored to the needs of the property." },
+    { "question": "Do I have to hire all the services?", "answer": "No. Each owner can choose the services they need. We prepare a personalised proposal, so you don’t pay for services your property doesn’t need." },
+    { "question": "Can I hire only the maintenance of my property?", "answer": "Yes. You can request specific services, such as inspections, preventive maintenance, coordination of repairs or preparing the property." },
+    { "question": "Does PRIVAT carry out inspections when I am not in Uruguay?", "answer": "Yes. One of our services is a schedule of visits to check the general condition of the property, identify possible problems and report any situation that needs attention.\nWe also have an initiative called Open Doors: as often as agreed with the client, we open the property’s doors and windows during a scheduled visit to let the air circulate. This helps renew the indoor air, regulate humidity and reduce the typical smells of spaces that stay closed for long periods." },
+    { "question": "Can I receive photos or reports on the condition of my property?", "answer": "Yes. We provide regular reports with photos and relevant observations, according to the service you have hired. We can also prepare additional reports whenever the owner needs them." },
+    { "question": "I live outside Uruguay. Can I still hire PRIVAT?", "answer": "Of course. One of our main focuses is providing solutions for owners who live outside Uruguay and need a trusted local contact to manage their properties." },
+    { "question": "How can I stay informed about my property from another country?", "answer": "We keep in direct contact with our clients, wherever they are, and provide information about the work carried out, expenses, maintenance and relevant incidents. Soon, clients will also have a digital log of their property or properties, with an up-to-date management history. We keep communication channels open to answer questions and coordinate situations that need follow-up." },
+    { "question": "Can I authorise PRIVAT to handle payments and expenses for my property?", "answer": "Yes. We can coordinate the follow-up and administrative handling of bills, services and expenses related to the property. The procedures for authorisation, availability of funds and accounting are agreed in advance with each owner." },
+    { "question": "What happens if a problem arises while I am abroad?", "answer": "We act as your local contact to identify the situation, assess the options and coordinate its resolution. When necessary, we contact the owner to request authorisation before carrying out work or incurring extraordinary expenses." },
+    { "question": "Does PRIVAT coordinate repairs?", "answer": "Yes. We coordinate specialised suppliers and technicians to meet the property’s maintenance and repair needs." },
+    { "question": "How are suppliers selected?", "answer": "We work with suppliers and professionals selected according to the type of service required, considering their experience and track record, and prioritising quality of work, reliability and good value for money." },
+    { "question": "Can I ask for quotes before a repair is carried out?", "answer": "Yes. When a job requires authorisation or is an extraordinary expense, we can obtain quotes so that the owner can review and approve the proposal before going ahead." },
+    { "question": "What happens in an emergency?", "answer": "In an urgent situation, PRIVAT coordinates the necessary actions to protect the property and reduce possible damage. The scope of action and the corresponding authorisations are agreed in advance in the service contract." },
+    { "question": "How much does it cost to hire PRIVAT?", "answer": "The cost depends on the characteristics of the property, its location, the services requested and how often attention is required. We prepare personalised proposals so that each owner clearly knows the scope of the service and our fees." },
+    { "question": "Are maintenance costs included in the service?", "answer": "Not necessarily. Management and administration fees are separate from the property’s own expenses, such as repairs, materials, utilities, suppliers and maintenance. These expenses are the owner’s responsibility and are handled according to the agreed conditions." },
+    { "question": "Does PRIVAT advance money to pay the property’s expenses?", "answer": "No. The funds needed to cover expenses are provided by the owner. PRIVAT can take care of their coordination, follow-up and accounting, in accordance with the agreed conditions." },
+    { "question": "Is there a service contract?", "answer": "Yes. We formalise the relationship with a contract that specifies the services hired, responsibilities, fees, operating conditions and other relevant matters." },
+    { "question": "Can I change the services I hired later on?", "answer": "Yes. A property’s needs can change over time. The scope of the services can be reviewed and adjusted by agreement between both parties." },
+    { "question": "Is there a minimum contract term?", "answer": "PRIVAT does not set a minimum contract term. The conditions for continuing and ending the service are set out in the proposal and the corresponding contract." },
+    { "question": "How can I know my property is being properly looked after?", "answer": "We work with task tracking, direct communication and information about the work carried out. Our goal is for owners to know and control what happens with their property." },
+    { "question": "Can PRIVAT make decisions about my property without consulting me?", "answer": "Decisions are made within the powers and authorisations set out in the contract. Extraordinary interventions and expenses that require approval are communicated to the owner in advance, except for urgent actions that have been expressly authorised or force majeure situations —such as natural disasters— that require immediate action to protect or safeguard the client’s property." },
+    { "question": "Is PRIVAT responsible for work carried out by third parties?", "answer": "PRIVAT coordinates and supervises the work within the scope of the contracted service. The technical execution and the guarantees of the work are the responsibility of the suppliers or professionals in charge, according to the conditions of each engagement." },
+    { "question": "How can I start working with PRIVAT?", "answer": "The first step is to contact us and share some details about your property and your needs. We will assess the case, arrange a conversation and prepare a service proposal tailored to your requirements." },
+    { "question": "Can I view my property’s information on an online platform?", "answer": "We are preparing a digital log so that each client can view their property’s management information, according to the features enabled and the service hired. It will be available soon." },
+    { "question": "Can I access invoices, receipts and documents for my property?", "answer": "Yes. Once the client area is available, the digital documentation related to the management of your property can be viewed there after it has been uploaded to the platform. In the meantime, we share it with the reports and statements." },
+    { "question": "Can I view my property’s maintenance history?", "answer": "Yes. We record the work and interventions carried out, which makes it easier to follow up on jobs, incidents and maintenance tasks. Online access to that history will be available with the client area." },
+    { "question": "Can I hire PRIVAT to manage more than one property?", "answer": "Yes. We can manage several properties for the same owner. The proposal is adapted to the number of properties, their locations and the management needs of each one." },
+    { "question": "Will reports remain available to view later?", "answer": "Reports and digital records generated and uploaded to the platform can be viewed later, according to the features enabled and the conditions of the service hired." }
+  ]
+}

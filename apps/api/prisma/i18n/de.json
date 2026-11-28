@@ -1,0 +1,166 @@
+{
+  "_note": "BORRADOR de traducción al alemán (formal, Sie) (28/11/2026) para revisión del cliente o de una persona nativa. Fuente: es.json. Regenerar el seed: python3 apps/api/prisma/i18n/generate-seed.py",
+  "sections": {
+    "seo": {
+      "title": "Immobilienverwaltung und -betreuung in Uruguay",
+      "description": "Wir verwalten, beaufsichtigen und pflegen Immobilien in Maldonado, Punta del Este und ausgewählten Regionen Uruguays. Dokumentierte Verwaltung, wo auch immer Sie sind."
+    },
+    "nav": {
+      "items": [
+        { "label": "Leistungen", "href": "#servicios" },
+        { "label": "Logbuch", "href": "#bitacora" },
+        { "label": "Arbeitsweise", "href": "#transparencia" },
+        { "label": "Gebiet", "href": "#cobertura" },
+        { "label": "Rechner", "href": "#cotizador" },
+        { "label": "FAQ", "href": "#preguntas" },
+        { "label": "Kontakt", "href": "#contacto" }
+      ]
+    },
+    "hero": {
+      "title": "Umfassende Verwaltung und Werterhaltung von Immobilien in Uruguay",
+      "subtitle": "Wir verwalten, beaufsichtigen und pflegen Immobilien, damit ihre Eigentümer Ruhe, Kontrolle und Rückhalt haben – wo auch immer sie sind.",
+      "complement": "Wir kümmern uns um die Verwaltung, die Instandhaltung und die Beaufsichtigung Ihrer Immobilie. Wir koordinieren Fachleute, kontrollieren die Ausgaben und dokumentieren jeden Einsatz, damit Sie jederzeit klare Informationen und Gewissheit haben.",
+      "cta": "Angebot anfordern",
+      "secondaryCta": "Meine Gebühr berechnen",
+      "slogan": "Ihre Immobilie, unser Engagement.",
+      "badges": ["Professionelle, dokumentierte Verwaltung", "Für Eigentümer in Uruguay und im Ausland"],
+      "image": "casa-frente-mar"
+    },
+    "services": {
+      "eyebrow": "Leistungen",
+      "title": "Drei Leistungsstufen – je nachdem, was Ihre Immobilie braucht",
+      "intro": "Einfache, vergleichbare Stufen, die sich mit Zusatzleistungen ergänzen lassen. Jedes Angebot wird auf die Bedürfnisse Ihrer Immobilie zugeschnitten."
+    },
+    "transparency": {
+      "eyebrow": "Arbeitsweise",
+      "title": "Transparenz im Betrieb",
+      "items": [
+        { "title": "Klare Abrechnung", "text": "Die Gelder Ihrer Immobilie werden getrennt von unseren Honoraren verwaltet – jede Bewegung wird erfasst und abgerechnet." },
+        { "title": "Ausgabengrenzen", "text": "Wir vereinbaren mit Ihnen schriftlich den Betrag, den wir ohne vorherige Rücksprache ausgeben dürfen. Darüber holen wir immer Ihre Zustimmung ein. Bei einem Notfall, der Menschen oder das Vermögen gefährdet, handeln wir, um den Schaden zu begrenzen, und informieren Sie so schnell wie möglich." },
+        { "title": "Regelmäßige Berichte", "text": "Sie erhalten Berichte mit Fotos, Ausgaben und Belegen – in dem in Ihrem Vertrag vereinbarten Rhythmus." },
+        { "title": "Lückenlose Dokumentation", "text": "Besuche, Vorfälle, Arbeiten und relevante Ereignisse werden mit Datum, verantwortlicher Person und Nachweisen dokumentiert." }
+      ]
+    },
+    "coverage": {
+      "eyebrow": "Einsatzgebiet",
+      "title": "Immobilienverwaltung in Maldonado, Punta del Este und ausgewählten Regionen Uruguays",
+      "text": "Unser Schwerpunkt liegt in Maldonado und Punta del Este. Je nach Immobilie und Leistungsumfang betreuen wir auch andere Orte.",
+      "viaticoNote": "Die Entfernung ist eine Schätzung: Luftlinie, korrigiert um einen Streckenfaktor. Der endgültige Betrag wird im individuellen Angebot bestätigt."
+    },
+    "quoter": {
+      "eyebrow": "Kostenrechner",
+      "title": "Berechnen Sie eine vorläufige Schätzung Ihrer Gebühr",
+      "intro": "Drei Schritte: Art der Immobilie, Leistungsstufe und Standort.",
+      "disclaimer": "Vorläufige Schätzung in US-Dollar, ohne MwSt. Kein verbindliches Angebot: Der endgültige Betrag wird in einem individuellen Angebot bestätigt.",
+      "cta": "Individuelles Angebot anfordern"
+    },
+    "contact": {
+      "eyebrow": "Kontakt",
+      "title": "Fordern Sie ein Angebot an",
+      "text": "Erzählen Sie uns von Ihrer Immobilie und Ihren Anforderungen. Wir prüfen den Fall, vereinbaren ein Gespräch und erstellen Ihnen ein maßgeschneidertes Leistungsangebot.",
+      "phone": null,
+      "whatsapp": null,
+      "email": null,
+      "address": null
+    },
+    "complementary": {
+      "eyebrow": "Zusatzleistungen",
+      "title": "Leistungen, die sich mit jeder Stufe kombinieren lassen",
+      "intro": "Sie werden separat beauftragt – mit vorab vereinbartem Umfang, Verantwortlichen und Budget.",
+      "items": [
+        { "title": "Offene Türen", "text": "Geplante Besuche zum Lüften und Erneuern der Raumluft, im vereinbarten Rhythmus und abhängig von Wetter, Sicherheit und Zustand der Immobilie. Ersetzt kein technisches Feuchtigkeitsgutachten.", "image": "living-hogar" },
+        { "title": "Vorbereitung Ihrer Ankunft", "text": "Herrichten der Immobilie und Koordination von Dienstleistungen vor Ihrer Ankunft.", "image": "cocina-parrillero" },
+        { "title": "Betreuung in der Hochsaison", "text": "Verwaltung der Immobilie während der Nutzung durch Dritte in der Hochsaison, mit einem in einer eigenen Vereinbarung festgelegten Umfang.", "image": "penthouse-terraza" },
+        { "title": "Instandhaltung und Dienstleister", "text": "Koordination von vorbeugender und korrigierender Instandhaltung sowie spezialisierter Dienstleister im vereinbarten Umfang.", "image": "inspeccion-tablero" },
+        { "title": "Außenbereiche", "text": "Koordination von Pool, Gartenpflege, Reinigung und weiteren Bereichen.", "image": "casa-piedra-campo" },
+        { "title": "Bauarbeiten und Renovierungen", "text": "Koordination und Begleitung von Bauarbeiten und Renovierungen mit ausdrücklich vereinbartem Budget, Umfang und Verantwortlichen.", "image": "inspeccion-exterior-tablet" }
+      ],
+      "note": "Zusatzleistungen werden separat kalkuliert."
+    },
+    "bitacora": {
+      "eyebrow": "Digitale Verwaltung",
+      "title": "Jede Immobilie hat ihre eigene Geschichte. Jeder Einsatz wird festgehalten.",
+      "text": "Bei PRIVAT sind wir überzeugt, dass eine transparente Verwaltung dokumentierte Informationen braucht. Deshalb erhält jede Immobilie ein digitales Logbuch, in dem wir Vorfälle, Besuche, Arbeiten, Beobachtungen und relevante Ereignisse mit Datum, verantwortlicher Person und Nachweisen festhalten.",
+      "items": [
+        { "title": "Besuche und Inspektionen", "text": "Datum, Anlass, Beobachtungen und Ergebnisse." },
+        { "title": "Vorfälle", "text": "Mängel, Unregelmäßigkeiten, Schäden und unvorhergesehene Ereignisse." },
+        { "title": "Instandhaltung", "text": "Durchgeführte Arbeiten, Eingriffe und Empfehlungen." },
+        { "title": "Dienstleister", "text": "Besuche, Diagnosen, Kostenvoranschläge und ausgeführte Arbeiten." },
+        { "title": "Kommunikation und Dokumente", "text": "Genehmigungen, Fotos, Dokumente und Belege." }
+      ],
+      "note": "Demnächst: Kundenzugang zur Plattform, um den aktuellen Verlauf Ihrer Immobilie von überall einzusehen.",
+      "image": "inspeccion-cocina"
+    },
+    "faqsection": {
+      "eyebrow": "Häufige Fragen",
+      "title": "Häufige Fragen",
+      "intro": "Die Fragen, die Eigentümer am häufigsten stellen, bevor sie uns die Verwaltung ihrer Immobilie anvertrauen.",
+      "closingTitle": "Haben Sie eine weitere Frage?",
+      "closingText": "Jede Immobilie hat ihre eigenen Anforderungen. Wenn Sie die gesuchte Antwort nicht gefunden haben, berät Sie unser Team gerne und hilft Ihnen, die passende Lösung zu finden.",
+      "closingCta": "Kontakt aufnehmen"
+    }
+  },
+  "levels": [
+    {
+      "level": 1,
+      "name": "Hausbetreuung / Regelmäßige Kontrolle",
+      "description": "Kontrollgänge, Kontrolle nach der Saison, Schlüsselverwahrung und sofortige Benachrichtigung. Ideal für Häuser, die längere Zeit leer stehen.",
+      "items": ["Kontrollgänge", "Kontrolle nach der Saison", "Schlüsselverwahrung", "Sofortige Benachrichtigung"]
+    },
+    {
+      "level": 2,
+      "name": "Umfassende Verwaltung",
+      "description": "Pünktliche Zahlung von Versorgungsleistungen und Abgaben (UTE Strom, OSE Wasser, Grundsteuer und Schulsteuer), Personalverwaltung bei der BPS (Sozialversicherung) und monatliche Abrechnung.",
+      "items": ["Zahlung von UTE, OSE, Grundsteuer (Contribución Inmobiliaria) und Schulsteuer (Impuesto de Primaria)", "Personalverwaltung bei der BPS (Sozialversicherung)", "Monatliche Abrechnung"]
+    },
+    {
+      "level": 3,
+      "name": "Technisches Property Management",
+      "description": "Alle bisherigen Leistungen plus eine erste Bestandsaufnahme von Bauschäden, ein 24-monatiger Plan für vorbeugende Instandhaltung, ein Jahresbudget und die Leitung kleinerer Bauarbeiten oder Renovierungen.",
+      "items": ["Alle Leistungen der Stufe 2", "Erste Bestandsaufnahme von Bauschäden", "24-monatiger Plan für vorbeugende Instandhaltung", "Jahresbudget", "Leitung kleinerer Bauarbeiten oder Renovierungen"]
+    }
+  ],
+  "faqCategories": {
+    "Sobre PRIVAT y sus servicios": "Über PRIVAT und unsere Leistungen",
+    "Administración y gestión": "Verwaltung und Betreuung",
+    "Propietarios en el exterior": "Eigentümer im Ausland",
+    "Mantenimiento y reparaciones": "Instandhaltung und Reparaturen",
+    "Costos y contratación": "Kosten und Vertrag",
+    "Confianza y seguridad": "Vertrauen und Sicherheit",
+    "Plataforma y seguimiento digital": "Plattform und digitale Begleitung"
+  },
+  "faq": [
+    { "question": "Was ist PRIVAT und was macht das Unternehmen?", "answer": "PRIVAT ist ein auf Immobilienverwaltung und -betreuung spezialisiertes Unternehmen. Wir koordinieren, beaufsichtigen und verwalten die Anforderungen jeder Immobilie mit dem Ziel, ihren Wert zu erhalten, ihren Betrieb zu optimieren und ihren Eigentümern Sicherheit zu geben." },
+    { "question": "Welche Arten von Immobilien verwaltet PRIVAT?", "answer": "Wir arbeiten mit Wohnungen, Häusern, Residenzen, Ferienimmobilien und weiteren Objekten. Wir passen unsere Leistungen an die besonderen Merkmale und Anforderungen jeder Immobilie an." },
+    { "question": "Ist PRIVAT nur in Punta del Este tätig?", "answer": "Unser Tätigkeitsgebiet konzentriert sich auf Maldonado und Punta del Este. Anfragen aus anderen Orten Uruguays prüfen wir je nach Immobilie und gewünschter Leistung." },
+    { "question": "Was unterscheidet PRIVAT von einer klassischen Immobilienagentur?", "answer": "Unser Schwerpunkt liegt auf der Verwaltung und Erhaltung von Immobilien. Wir beschränken uns nicht auf ein einzelnes Immobiliengeschäft, sondern streben eine dauerhafte Beziehung zum Eigentümer an und kümmern uns um die betrieblichen, administrativen und instandhaltungsbezogenen Belange seiner Immobilie." },
+    { "question": "Welche Leistungen kann ich beauftragen?", "answer": "Wir bieten verschiedene Leistungen an, die einzeln oder als Gesamtangebot beauftragt werden können. Dazu gehören:\n• Verwaltung und Überwachung der Ausgaben.\n• Kontrolle von Rechnungen und Fälligkeiten.\n• Regelmäßige Inspektionen der Immobilie.\n• Überwachung des allgemeinen Zustands der Immobilie.\n• Koordination von Instandhaltung und Reparaturen.\n• Verwaltung von Dienstleistern und technischen Diensten.\n• Reinigung und Herrichtung.\n• Pflege von Gärten und Pools.\n• Betreuung und Koordination bei unvorhergesehenen Ereignissen.\n• Umfassende Verwaltung von Immobilien, die in der Hochsaison in Punta del Este von Dritten genutzt werden.\n• Vorbereitung der Immobilie auf die Ankunft der Eigentümer.\nJedes Angebot wird auf die Anforderungen der Immobilie zugeschnitten." },
+    { "question": "Muss ich alle Leistungen beauftragen?", "answer": "Nein. Jeder Eigentümer kann die Leistungen wählen, die er benötigt. Wir erstellen ein individuelles Angebot und vermeiden Leistungen, die für Ihre Immobilie nicht notwendig sind." },
+    { "question": "Kann ich nur die Instandhaltung meiner Immobilie beauftragen?", "answer": "Ja. Sie können gezielt einzelne Leistungen anfragen, etwa Inspektionen, vorbeugende Instandhaltung, die Koordination von Reparaturen oder das Herrichten der Immobilie." },
+    { "question": "Führt PRIVAT Inspektionen durch, wenn ich nicht in Uruguay bin?", "answer": "Ja. Eine unserer Leistungen ist ein Besuchsplan, um den allgemeinen Zustand der Immobilie zu prüfen, mögliche Probleme zu erkennen und jede Situation zu melden, die Aufmerksamkeit erfordert.\nAußerdem gibt es unsere Initiative „Offene Türen“: In dem mit dem Kunden vereinbarten Rhythmus öffnen wir bei einem geplanten Besuch Türen und Fenster, damit die Luft zirkulieren kann. Das hilft, die Raumluft zu erneuern, die Feuchtigkeit zu regulieren und die typischen Gerüche von Räumen zu verringern, die lange geschlossen bleiben." },
+    { "question": "Kann ich Fotos oder Berichte über den Zustand meiner Immobilie erhalten?", "answer": "Ja. Wir erstellen regelmäßige Berichte mit Fotos und relevanten Beobachtungen, entsprechend der vereinbarten Leistung. Bei Bedarf des Eigentümers erstellen wir auch zusätzliche Berichte." },
+    { "question": "Ich lebe außerhalb Uruguays. Kann ich PRIVAT trotzdem beauftragen?", "answer": "Selbstverständlich. Einer unserer Schwerpunkte ist es, Lösungen für Eigentümer anzubieten, die außerhalb Uruguays leben und einen vertrauenswürdigen Ansprechpartner vor Ort für die Verwaltung ihrer Immobilien benötigen." },
+    { "question": "Wie bleibe ich aus dem Ausland über meine Immobilie informiert?", "answer": "Wir stehen in direktem Kontakt mit unseren Kunden, wo auch immer sie sind, und informieren über erledigte Aufgaben, Ausgaben, Instandhaltung und relevante Vorfälle. Demnächst erhalten unsere Kunden außerdem ein digitales Logbuch ihrer Immobilie bzw. Immobilien mit dem aktuellen Verwaltungsverlauf. Unsere Kommunikationskanäle stehen jederzeit für Fragen und die Abstimmung von Situationen offen, die eine Nachverfolgung erfordern." },
+    { "question": "Kann ich PRIVAT ermächtigen, Zahlungen und Ausgaben für meine Immobilie abzuwickeln?", "answer": "Ja. Wir können die Überwachung und administrative Abwicklung von Rechnungen, Diensten und Ausgaben rund um die Immobilie koordinieren. Die Verfahren für Genehmigungen, die Bereitstellung von Mitteln und die Abrechnung werden vorab mit jedem Eigentümer festgelegt." },
+    { "question": "Was passiert, wenn ein Problem auftritt, während ich im Ausland bin?", "answer": "Wir handeln als Ansprechpartner vor Ort, um die Lage zu erfassen, die Möglichkeiten zu bewerten und die Lösung zu koordinieren. Wenn nötig, nehmen wir Kontakt mit dem Eigentümer auf, um vor Arbeiten oder außerordentlichen Ausgaben seine Genehmigung einzuholen." },
+    { "question": "Koordiniert PRIVAT Reparaturen?", "answer": "Ja. Wir koordinieren spezialisierte Dienstleister und Techniker, um den Instandhaltungs- und Reparaturbedarf der Immobilie zu decken." },
+    { "question": "Wie werden die Dienstleister ausgewählt?", "answer": "Wir arbeiten mit Dienstleistern und Fachleuten, die je nach Art der benötigten Leistung ausgewählt werden – unter Berücksichtigung ihrer Erfahrung und ihres Werdegangs und mit Vorrang für Arbeitsqualität, Zuverlässigkeit und ein gutes Preis-Leistungs-Verhältnis." },
+    { "question": "Kann ich vor einer Reparatur Kostenvoranschläge anfordern?", "answer": "Ja. Wenn ein Eingriff eine Genehmigung erfordert oder eine außerordentliche Ausgabe darstellt, holen wir Kostenvoranschläge ein, damit der Eigentümer das Angebot prüfen und freigeben kann, bevor es weitergeht." },
+    { "question": "Was passiert im Notfall?", "answer": "In einer dringenden Situation koordiniert PRIVAT die notwendigen Maßnahmen, um die Immobilie zu schützen und mögliche Schäden zu verringern. Handlungsumfang und entsprechende Genehmigungen werden vorab im Dienstleistungsvertrag festgelegt." },
+    { "question": "Was kostet es, PRIVAT zu beauftragen?", "answer": "Die Kosten hängen von den Merkmalen der Immobilie, ihrer Lage, den gewünschten Leistungen und der benötigten Betreuungsfrequenz ab. Wir erstellen individuelle Angebote, damit jeder Eigentümer den Leistungsumfang und unsere Honorare klar kennt." },
+    { "question": "Sind die Instandhaltungskosten in der Leistung enthalten?", "answer": "Nicht unbedingt. Die Verwaltungshonorare sind von den eigentlichen Kosten der Immobilie getrennt, etwa Reparaturen, Material, Versorgungsleistungen, Dienstleister und Instandhaltung. Diese Kosten trägt der Eigentümer; sie werden nach den vereinbarten Bedingungen abgewickelt." },
+    { "question": "Streckt PRIVAT Geld für die Ausgaben der Immobilie vor?", "answer": "Nein. Die für die Ausgaben benötigten Mittel stellt der Eigentümer bereit. PRIVAT kann deren Koordination, Überwachung und Abrechnung gemäß den vereinbarten Bedingungen übernehmen." },
+    { "question": "Gibt es einen Dienstleistungsvertrag?", "answer": "Ja. Wir halten die Zusammenarbeit in einem Vertrag fest, der die beauftragten Leistungen, Verantwortlichkeiten, Honorare, Arbeitsbedingungen und weitere relevante Punkte regelt." },
+    { "question": "Kann ich die beauftragten Leistungen später ändern?", "answer": "Ja. Die Anforderungen einer Immobilie können sich mit der Zeit ändern. Der Leistungsumfang kann im gegenseitigen Einvernehmen überprüft und angepasst werden." },
+    { "question": "Gibt es eine Mindestvertragslaufzeit?", "answer": "PRIVAT legt keine Mindestvertragslaufzeit fest. Die Bedingungen für die Fortführung und Beendigung der Leistung sind im Angebot und im entsprechenden Vertrag geregelt." },
+    { "question": "Woran erkenne ich, dass meine Immobilie gut betreut wird?", "answer": "Wir arbeiten mit nachverfolgten Aufgaben, direkter Kommunikation und Informationen über die erledigten Tätigkeiten. Unser Ziel ist, dass der Eigentümer weiß und kontrollieren kann, was mit seiner Immobilie geschieht." },
+    { "question": "Kann PRIVAT Entscheidungen über meine Immobilie treffen, ohne mich zu fragen?", "answer": "Entscheidungen werden im Rahmen der im Vertrag festgelegten Befugnisse und Genehmigungen getroffen. Außerordentliche Eingriffe und genehmigungspflichtige Ausgaben werden dem Eigentümer vorab mitgeteilt – ausgenommen ausdrücklich genehmigte dringende Maßnahmen oder Fälle höherer Gewalt, etwa Naturkatastrophen, die ein sofortiges Handeln zum Schutz des Vermögens des Kunden erfordern." },
+    { "question": "Haftet PRIVAT für Arbeiten, die von Dritten ausgeführt werden?", "answer": "PRIVAT koordiniert und beaufsichtigt die Arbeiten im Rahmen der beauftragten Leistung. Die technische Ausführung und die Gewährleistung der Arbeiten liegen bei den verantwortlichen Dienstleistern oder Fachleuten, gemäß den Bedingungen des jeweiligen Auftrags." },
+    { "question": "Wie kann ich mit PRIVAT zusammenarbeiten?", "answer": "Der erste Schritt ist, uns zu kontaktieren und einige Angaben zu Ihrer Immobilie und Ihren Anforderungen zu teilen. Wir prüfen den Fall, vereinbaren ein Gespräch und erstellen ein auf Ihre Bedürfnisse zugeschnittenes Leistungsangebot." },
+    { "question": "Kann ich die Informationen zu meiner Immobilie auf einer Online-Plattform einsehen?", "answer": "Wir bereiten ein digitales Logbuch vor, damit jeder Kunde die Verwaltungsinformationen seiner Immobilie einsehen kann – entsprechend den freigeschalteten Funktionen und der beauftragten Leistung. Es wird in Kürze verfügbar sein." },
+    { "question": "Kann ich auf Rechnungen, Belege und Dokumente meiner Immobilie zugreifen?", "answer": "Ja. Sobald der Kundenbereich verfügbar ist, kann die digitale Dokumentation zur Verwaltung dort eingesehen werden, nachdem sie auf die Plattform hochgeladen wurde. Bis dahin teilen wir sie mit den Berichten und Abrechnungen." },
+    { "question": "Kann ich den Instandhaltungsverlauf meiner Immobilie einsehen?", "answer": "Ja. Wir erfassen die durchgeführten Tätigkeiten und Eingriffe, was die Nachverfolgung von Arbeiten, Vorfällen und Instandhaltungsaufgaben erleichtert. Die Online-Einsicht in diesen Verlauf wird mit dem Kundenbereich verfügbar sein." },
+    { "question": "Kann ich PRIVAT mit der Verwaltung mehrerer Immobilien beauftragen?", "answer": "Ja. Wir können mehrere Immobilien desselben Eigentümers verwalten. Das Angebot wird an die Anzahl der Immobilien, ihre Lage und den Verwaltungsbedarf jeder einzelnen angepasst." },
+    { "question": "Bleiben die Berichte für eine spätere Einsicht verfügbar?", "answer": "Die auf der Plattform erstellten und hochgeladenen Berichte und digitalen Aufzeichnungen können später eingesehen werden – entsprechend den freigeschalteten Funktionen und den Bedingungen der beauftragten Leistung." }
+  ]
+}
