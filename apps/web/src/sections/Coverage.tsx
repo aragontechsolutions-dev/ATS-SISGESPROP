@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { api, ApiError, formatUsd, type Coverage as CoverageData, type LatLng, type TravelEstimate } from '../api';
+import { api, ApiError, formatNumber, formatUsd, type Coverage as CoverageData, type LatLng, type TravelEstimate } from '../api';
+import { ui } from '../i18n';
 import { content } from '../content';
 import { ApiWakingNotice } from '../components/ApiWakingNotice';
 
@@ -58,7 +59,7 @@ export function Coverage({ interactive, point, onPointChange }: Props) {
       .catch((e: unknown) => {
         if (cancelled) return;
         setEstimate(null);
-        setError(e instanceof ApiError ? e.message : 'No pudimos calcular la distancia.');
+        setError(e instanceof ApiError ? e.message : ui.coverage.cannotCalc);
       })
       .finally(() => !cancelled && setLoading(false));
     return () => {
@@ -81,8 +82,8 @@ export function Coverage({ interactive, point, onPointChange }: Props) {
             <>
             <div className="mt-8 rounded-lg border border-border bg-surface p-5" aria-live="polite">
               <ApiWakingNotice />
-              {!point && !error && <p className="text-text-secondary">Todavía no elegiste una ubicación.</p>}
-              {loading && <p>Calculando…</p>}
+              {!point && !error && <p className="text-text-secondary">{ui.coverage.notChosen}</p>}
+              {loading && <p>{ui.coverage.calculating}</p>}
               {error && (
                 <p className="font-semibold text-error" role="alert">
                   <span aria-hidden="true">⚠ </span>
@@ -92,11 +93,11 @@ export function Coverage({ interactive, point, onPointChange }: Props) {
               {estimate && !loading && (
                 <dl className="grid grid-cols-2 gap-4" data-testid="travel-estimate">
                   <div>
-                    <dt className="text-sm text-text-secondary">Distancia aproximada</dt>
-                    <dd className="text-2xl font-bold">{Number(estimate.distanceKm).toLocaleString('es-UY')} km</dd>
+                    <dt className="text-sm text-text-secondary">{ui.coverage.distance}</dt>
+                    <dd className="text-2xl font-bold">{formatNumber(estimate.distanceKm)} km</dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-text-secondary">Viático por visita</dt>
+                    <dt className="text-sm text-text-secondary">{ui.coverage.travelPerVisit}</dt>
                     <dd className="text-2xl font-bold">{formatUsd(estimate.travelCostPerVisit)}</dd>
                   </div>
                 </dl>
@@ -104,18 +105,19 @@ export function Coverage({ interactive, point, onPointChange }: Props) {
               {point && (
                 <div className="mt-4 flex flex-wrap gap-3">
                   <a href="#cotizador" className="btn-primary">
-                    Usar en el cotizador
+                    {ui.coverage.useInQuoter}
                   </a>
                   <button type="button" className="btn-secondary" onClick={() => onPointChange(null)}>
-                    Borrar ubicación
+                    {ui.coverage.clearLocation}
                   </button>
                 </div>
               )}
             </div>
             <p className="mt-4 text-sm text-text-secondary">{coverage.viaticoNote}</p>
             <p className="mt-2 text-sm text-text-secondary">
-              ¿No puedes usar el mapa? <a href="#contacto" className="font-semibold text-primary underline">Escríbenos</a> y
-              te ayudamos.
+              {ui.coverage.cantUseMapBefore}{' '}
+              <a href="#contacto" className="font-semibold text-primary underline">{ui.coverage.cantUseMapLink}</a>{' '}
+              {ui.coverage.cantUseMapAfter}
             </p>
             </>
           )}
@@ -123,7 +125,7 @@ export function Coverage({ interactive, point, onPointChange }: Props) {
 
         <div ref={ref}>
           {near ? (
-            <Suspense fallback={<MapPlaceholder text="Cargando mapa…" />}>
+            <Suspense fallback={<MapPlaceholder text={ui.coverage.mapLoading} />}>
               {interactive ? (
                 <MapView
                   base={base}
@@ -132,14 +134,14 @@ export function Coverage({ interactive, point, onPointChange }: Props) {
                     setError(null);
                     onPointChange(p);
                   }}
-                  onOutside={() => setError('La ubicación elegida está fuera de Uruguay.')}
+                  onOutside={() => setError(ui.coverage.outside)}
                 />
               ) : (
                 <MapView base={base} point={null} />
               )}
             </Suspense>
           ) : (
-            <MapPlaceholder text="El mapa se carga al llegar a esta sección." />
+            <MapPlaceholder text={ui.coverage.mapLater} />
           )}
         </div>
       </div>

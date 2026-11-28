@@ -3,6 +3,7 @@ import { api, ApiError, ensureApiAwake } from '../api';
 import { content, PROPERTY_TYPES } from '../content';
 import { Turnstile } from '../components/Turnstile';
 import { ApiWakingNotice } from '../components/ApiWakingNotice';
+import { ui } from '../i18n';
 import type { QuoteSelection } from './Quoter';
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? '';
@@ -35,7 +36,7 @@ export function Contact({ selection }: Props) {
     const form = e.currentTarget;
     const data = new FormData(form);
     if (!token) {
-      setStatus({ kind: 'error', message: 'Completa la verificación anti-spam.' });
+      setStatus({ kind: 'error', message: ui.contact.completeCaptcha });
       return;
     }
     setStatus({ kind: 'sending' });
@@ -57,7 +58,7 @@ export function Contact({ selection }: Props) {
       setPropertyType('');
       setStatus({ kind: 'sent' });
     } catch (err) {
-      setStatus({ kind: 'error', message: err instanceof ApiError ? err.message : 'No pudimos enviar la consulta.' });
+      setStatus({ kind: 'error', message: err instanceof ApiError ? err.message : ui.contact.cannotSend });
     } finally {
       setToken(null);
       setResetKey((k) => k + 1);
@@ -105,33 +106,33 @@ export function Contact({ selection }: Props) {
         >
           {simulationId && (
             <p className="mb-6 rounded-md bg-background p-3 text-sm">
-              Adjuntaremos tu estimación del cotizador a la consulta.
+              {ui.contact.attachEstimate}
             </p>
           )}
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label htmlFor="name" className="label">Nombre y apellido</label>
+              <label htmlFor="name" className="label">{ui.contact.name}</label>
               <input id="name" name="name" required maxLength={120} autoComplete="name" className="field" />
             </div>
             <div>
-              <label htmlFor="email" className="label">Email</label>
+              <label htmlFor="email" className="label">{ui.contact.email}</label>
               <input id="email" name="email" type="email" required maxLength={160} autoComplete="email" className="field" />
             </div>
             <div>
-              <label htmlFor="phone" className="label">Teléfono (opcional)</label>
+              <label htmlFor="phone" className="label">{ui.contact.phone}</label>
               <input id="phone" name="phone" type="tel" maxLength={30} autoComplete="tel" className="field" />
             </div>
             <div>
-              <label htmlFor="residenceCountry" className="label">País de residencia (opcional)</label>
+              <label htmlFor="residenceCountry" className="label">{ui.contact.residenceCountry}</label>
               <input id="residenceCountry" name="residenceCountry" maxLength={60} autoComplete="country-name" className="field" />
             </div>
             <div>
-              <label htmlFor="propertyLocation" className="label">Ubicación del inmueble (opcional)</label>
+              <label htmlFor="propertyLocation" className="label">{ui.contact.propertyLocation}</label>
               <input id="propertyLocation" name="propertyLocation" maxLength={120} aria-describedby="propertyLocation-ayuda" className="field" />
-              <p id="propertyLocation-ayuda" className="mt-1 text-xs text-text-secondary">Localidad o zona. No hace falta la dirección exacta.</p>
+              <p id="propertyLocation-ayuda" className="mt-1 text-xs text-text-secondary">{ui.contact.propertyLocationHint}</p>
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="propertyType" className="label">Tipo de propiedad</label>
+              <label htmlFor="propertyType" className="label">{ui.contact.propertyType}</label>
               <select
                 id="propertyType"
                 name="propertyType"
@@ -139,9 +140,9 @@ export function Contact({ selection }: Props) {
                 value={effectiveType}
                 onChange={(e) => setPropertyType(e.target.value)}
               >
-                <option value="">Elegir…</option>
+                <option value="">{ui.contact.choose}</option>
                 {(['Apartamento', 'Casa', 'Chacra'] as const).map((segment) => (
-                  <optgroup key={segment} label={segment}>
+                  <optgroup key={segment} label={ui.contact.segments[segment]}>
                     {PROPERTY_TYPES.filter((t) => t.segment === segment).map((t) => (
                       <option key={t.code} value={t.code}>{t.name}</option>
                     ))}
@@ -150,7 +151,7 @@ export function Contact({ selection }: Props) {
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="message" className="label">Mensaje (opcional)</label>
+              <label htmlFor="message" className="label">{ui.contact.message}</label>
               <textarea id="message" name="message" rows={4} maxLength={2000} className="field" />
             </div>
           </div>
@@ -158,13 +159,13 @@ export function Contact({ selection }: Props) {
           <div className="mt-6 flex items-start gap-3">
             <input id="consent" name="consent" type="checkbox" required className="mt-1 h-5 w-5 accent-[var(--color-primary)]" />
             <label htmlFor="consent" className="text-sm text-text-primary">
-              Acepto que mis datos se usen para responder esta consulta, según la{' '}
+              {ui.contact.consentBefore}{' '}
               {footer.privacyPolicyUrl ? (
-                <a href={footer.privacyPolicyUrl} className="font-semibold underline">política de privacidad</a>
+                <a href={footer.privacyPolicyUrl} className="font-semibold underline">{ui.contact.consentLink}</a>
               ) : (
-                'política de privacidad'
+                ui.contact.consentLink
               )}{' '}
-              (Ley N.º 18.331).
+              {ui.contact.consentAfter}
             </label>
           </div>
 
@@ -172,19 +173,19 @@ export function Contact({ selection }: Props) {
             {engaged && SITE_KEY ? (
               <Turnstile siteKey={SITE_KEY} onToken={setToken} resetKey={resetKey} />
             ) : (
-              <p className="text-sm text-text-secondary">La verificación anti-spam aparece al completar el formulario.</p>
+              <p className="text-sm text-text-secondary">{ui.contact.turnstileHint}</p>
             )}
           </div>
 
           <button type="submit" className="btn-primary mt-6 w-full sm:w-auto" disabled={!hydrated || status.kind === 'sending'}>
-            {status.kind === 'sending' ? 'Enviando…' : 'Enviar consulta'}
+            {status.kind === 'sending' ? ui.contact.sending : ui.contact.send}
           </button>
 
           <div id="form-estado" aria-live="polite" className="mt-4">
             <ApiWakingNotice />
             {status.kind === 'sent' && (
               <p className="font-semibold text-success" role="status">
-                <span aria-hidden="true">✓ </span>Recibimos tu consulta. Te contactaremos a la brevedad.
+                <span aria-hidden="true">✓ </span>{ui.contact.sent}
               </p>
             )}
             {status.kind === 'error' && (

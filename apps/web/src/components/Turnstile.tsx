@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { LOCALE_INFO, locale } from '../i18n';
 
 /**
  * Widget de Cloudflare Turnstile (anti-spam). El script se descarga solo cuando
@@ -55,7 +56,8 @@ export function Turnstile({ siteKey, onToken, resetKey }: Props) {
         if (cancelled || !ref.current || !window.turnstile) return;
         widgetId.current = window.turnstile.render(ref.current, {
           sitekey: siteKey,
-          language: 'es',
+          // Idioma del widget: el de la página (pt-BR para portugués).
+          language: LOCALE_INFO[locale].htmlLang.toLowerCase(),
           callback: (token: string) => onTokenRef.current(token),
           'expired-callback': () => onTokenRef.current(null),
           'error-callback': () => onTokenRef.current(null),

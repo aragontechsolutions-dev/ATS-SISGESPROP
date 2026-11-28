@@ -14,6 +14,7 @@
  */
 
 import type { ImageKey, MediaRef } from './images';
+import { DEFAULT_LOCALE, setLocale, type Locale } from './i18n';
 
 export interface PropertyTypeOption {
   code: string;
@@ -559,13 +560,38 @@ function fromPublished(p: PublishedContent): SiteContent {
   };
 }
 
-export const content: SiteContent = published ? fromPublished(published) : FALLBACK_CONTENT;
+/**
+ * Contenido en el idioma pedido. En L1 todos los idiomas usan el español; en L2 se suman las
+ * traducciones del panel (con el español como respaldo de lo que falte).
+ */
+function buildContent(_l: Locale): SiteContent {
+  return published ? fromPublished(published) : FALLBACK_CONTENT;
+}
 
 /** Enlaces del menú: sin "Cotizador" mientras el cotizador esté oculto. */
-export const NAV_ITEMS = content.nav.filter((item) => content.showQuoter || item.href !== '#cotizador');
+function navFor(c: SiteContent) {
+  return c.nav.filter((item) => c.showQuoter || item.href !== '#cotizador');
+}
 
 /** Nombres publicados de los tipos de propiedad (el segmento del formulario es fijo por código). */
-export const PROPERTY_TYPES: PropertyTypeOption[] = BASE_PROPERTY_TYPES.map((t) => ({
-  ...t,
-  name: published?.propertyTypes.find((p) => p.code === t.code)?.name ?? t.name,
-}));
+function propertyTypesFor(_l: Locale): PropertyTypeOption[] {
+  return BASE_PROPERTY_TYPES.map((t) => ({
+    ...t,
+    name: published?.propertyTypes.find((p) => p.code === t.code)?.name ?? t.name,
+  }));
+}
+
+/*
+ * Enlaces vivos (ES modules): los componentes leen estos valores al renderizar. setSiteLocale se
+ * llama UNA vez antes de renderizar (navegador: según la ruta; prerender: una vez por idioma).
+ */
+export let content: SiteContent = buildContent(DEFAULT_LOCALE);
+export let NAV_ITEMS = navFor(content);
+export let PROPERTY_TYPES: PropertyTypeOption[] = propertyTypesFor(DEFAULT_LOCALE);
+
+export function setSiteLocale(l: Locale): void {
+  setLocale(l);
+  content = buildContent(l);
+  NAV_ITEMS = navFor(content);
+  PROPERTY_TYPES = propertyTypesFor(l);
+}

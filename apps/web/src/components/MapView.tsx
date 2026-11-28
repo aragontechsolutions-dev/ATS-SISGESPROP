@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { isWithinTerritory, type GeoGeometry } from '@ats/pricing';
 import uruguay from '@ats/pricing/uruguay.geometry.json';
 import type { Coverage, LatLng } from '../api';
+import { ui } from '../i18n';
 
 /**
  * Mapa de cobertura (Leaflet + OpenStreetMap). Este módulo se carga de forma diferida
@@ -80,7 +81,7 @@ export default function MapView({ base, point, onPick, onOutside }: Props) {
       fillColor: '#B7A06A',
       fillOpacity: 1,
     })
-      .bindTooltip(`Base de operaciones: ${base.baseLabel}`)
+      .bindTooltip(ui.coverage.baseTooltip(base.baseLabel))
       .addTo(map);
   }, [base]);
 
@@ -98,7 +99,7 @@ export default function MapView({ base, point, onPick, onOutside }: Props) {
         fillColor: '#183D32',
         fillOpacity: 1,
       })
-        .bindTooltip('Tu propiedad')
+        .bindTooltip(ui.coverage.yourProperty)
         .addTo(map);
     }
   }, [point]);
@@ -112,8 +113,8 @@ export default function MapView({ base, point, onPick, onOutside }: Props) {
       role={interactive ? 'application' : 'region'}
       aria-label={
         interactive
-          ? 'Mapa de Uruguay. Haz clic o toca donde está tu propiedad.'
-          : 'Mapa de Uruguay con la zona de cobertura y nuestra base de operaciones.'
+          ? ui.coverage.mapAriaInteractive
+          : ui.coverage.mapAriaRegion
       }
       data-testid="coverage-map"
       data-interactive={interactive ? 'true' : 'false'}

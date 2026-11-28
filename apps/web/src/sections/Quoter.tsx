@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { api, ApiError, ensureApiAwake, formatUsd, type LatLng, type SimulationResult } from '../api';
+import { api, ApiError, ensureApiAwake, formatNumber, formatUsd, type LatLng, type SimulationResult } from '../api';
+import { ui } from '../i18n';
 import { content, PROPERTY_TYPES } from '../content';
 import { ApiWakingNotice } from '../components/ApiWakingNotice';
 
@@ -38,7 +39,7 @@ export function Quoter({ point, selection, onSelectionChange }: Props) {
       });
       onSelectionChange({ ...selection, simulation });
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'No pudimos calcular la estimación.');
+      setError(e instanceof ApiError ? e.message : ui.quoter.cannotCalc);
     } finally {
       setLoading(false);
     }
@@ -66,7 +67,7 @@ export function Quoter({ point, selection, onSelectionChange }: Props) {
           }}
         >
           <fieldset>
-            <legend className="mb-4 text-lg font-bold">1. Tipo de propiedad</legend>
+            <legend className="mb-4 text-lg font-bold">{ui.quoter.step1}</legend>
             <div className="grid gap-3 sm:grid-cols-2">
               {PROPERTY_TYPES.map((t) => (
                 <label
@@ -88,7 +89,7 @@ export function Quoter({ point, selection, onSelectionChange }: Props) {
           </fieldset>
 
           <fieldset>
-            <legend className="mb-4 text-lg font-bold">2. Nivel de servicio</legend>
+            <legend className="mb-4 text-lg font-bold">{ui.quoter.step2}</legend>
             <div className="grid gap-3 sm:grid-cols-3">
               {services.levels.map((l) => (
                 <label
@@ -104,7 +105,7 @@ export function Quoter({ point, selection, onSelectionChange }: Props) {
                     className="mt-0.5 h-5 w-5 accent-[var(--color-primary)]"
                   />
                   <span>
-                    <span className="block text-sm text-text-secondary">Nivel {l.level}</span>
+                    <span className="block text-sm text-text-secondary">{ui.services.level(l.level)}</span>
                     <span className="font-semibold">{l.name}</span>
                   </span>
                 </label>
@@ -113,20 +114,20 @@ export function Quoter({ point, selection, onSelectionChange }: Props) {
           </fieldset>
 
           <fieldset>
-            <legend className="mb-4 text-lg font-bold">3. Ubicación</legend>
+            <legend className="mb-4 text-lg font-bold">{ui.quoter.step3}</legend>
             {point ? (
               <p className="flex flex-wrap items-center gap-3">
                 <span className="font-semibold text-success">
-                  <span aria-hidden="true">✓ </span>Ubicación elegida en el mapa
+                  <span aria-hidden="true">✓ </span>{ui.quoter.pointChosen}
                 </span>
                 <a href="#cobertura" className="text-primary underline">
-                  Cambiar
+                  {ui.quoter.change}
                 </a>
               </p>
             ) : (
               <p>
                 <a href="#cobertura" className="btn-secondary">
-                  Elegir en el mapa
+                  {ui.quoter.chooseOnMap}
                 </a>
               </p>
             )}
@@ -134,10 +135,10 @@ export function Quoter({ point, selection, onSelectionChange }: Props) {
 
           <div>
             <button type="submit" className="btn-primary" disabled={!canCalculate || loading}>
-              {loading ? 'Calculando…' : 'Ver estimación'}
+              {loading ? ui.quoter.calculating : ui.quoter.see}
             </button>
             {!canCalculate && (
-              <p className="mt-2 text-sm text-text-secondary">Completa los tres pasos para ver la estimación.</p>
+              <p className="mt-2 text-sm text-text-secondary">{ui.quoter.completeSteps}</p>
             )}
           </div>
         </form>
@@ -153,23 +154,23 @@ export function Quoter({ point, selection, onSelectionChange }: Props) {
           {result && (
             <div className="rounded-lg border border-border bg-background p-6 md:p-8" data-testid="quote-result">
               {/* Hecho del cálculo (no editable): el motor estima sin IVA, como la planilla del cliente. */}
-              <p className="eyebrow">Estimación preliminar · sin IVA</p>
+              <p className="eyebrow">{ui.quoter.resultEyebrow}</p>
               <dl className="grid gap-6 sm:grid-cols-3">
                 <div>
-                  <dt className="text-sm text-text-secondary">Abono mensual · temporada baja</dt>
+                  <dt className="text-sm text-text-secondary">{ui.quoter.low}</dt>
                   <dd className="mt-1 text-3xl font-bold">{formatUsd(result.lowFee)}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-text-secondary">Abono mensual · temporada alta</dt>
+                  <dt className="text-sm text-text-secondary">{ui.quoter.high}</dt>
                   <dd className="mt-1 text-3xl font-bold">{formatUsd(result.highFee)}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-text-secondary">Total anual estimado</dt>
+                  <dt className="text-sm text-text-secondary">{ui.quoter.annual}</dt>
                   <dd className="mt-1 text-3xl font-bold">{formatUsd(result.annualFee)}</dd>
                 </div>
               </dl>
               <p className="mt-4 text-sm text-text-secondary">
-                Distancia aproximada desde la base: {Number(result.distanceKm).toLocaleString('es-UY')} km. Importes en USD, sin IVA.
+                {ui.quoter.distanceNote(formatNumber(result.distanceKm))}
               </p>
               <p className="mt-1 text-sm font-semibold">{quoter.disclaimer}</p>
               <a href="#contacto" className="btn-primary mt-6">

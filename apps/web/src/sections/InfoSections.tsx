@@ -3,13 +3,14 @@ import { content } from '../content';
 import { Logo } from '../components/Logo';
 import { SiteImage } from '../components/SiteImage';
 import { LEVEL_IMAGE } from '../images';
+import { ui } from '../i18n';
 
 /** Banner visible mientras el contenido sea provisorio (plan, sección 9). */
 export function ProvisionalBanner() {
   if (!content.provisional) return null;
   return (
     <div role="note" className="bg-warning px-4 py-2 text-center text-sm font-semibold text-text-on-dark">
-      Versión de vista previa · Contenido provisorio pendiente de aprobación del cliente
+      {ui.provisionalBanner}
     </div>
   );
 }
@@ -30,7 +31,7 @@ export function Services() {
             <li key={lvl.level} className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface">
               <SiteImage image={LEVEL_IMAGE[lvl.level]} sizes="(min-width: 768px) 33vw, 100vw" className="aspect-[16/9] w-full object-cover" />
               <div className="flex flex-col p-6 md:p-8">
-              <span className="text-sm font-semibold text-text-secondary">Nivel {lvl.level}</span>
+              <span className="text-sm font-semibold text-text-secondary">{ui.services.level(lvl.level)}</span>
               <div className="mt-2 mb-4 h-px w-10 bg-accent" aria-hidden="true" />
               <h3 className="text-xl font-bold text-text-primary">{lvl.name}</h3>
               <p className="mt-2 text-text-secondary">{lvl.description}</p>
@@ -153,7 +154,7 @@ export function Testimonials() {
     <section id="testimonios" className="section bg-surface" aria-labelledby="testimonios-titulo">
       <div className="container-page">
         <h2 id="testimonios-titulo" className="heading">
-          Lo que dicen nuestros clientes
+          {ui.testimonials.title}
         </h2>
         <ul className="mt-10 grid gap-6 md:grid-cols-2">
           {content.testimonials.map((t) => (
@@ -278,8 +279,8 @@ export function Footer() {
     <footer className="bg-primary px-4 py-12 text-text-on-dark sm:px-6">
       <div className="container-page grid gap-8 md:grid-cols-3">
         <div>
-          <Logo variant="blanco" alt={`${brand.name} Gestión de Propiedades`} className="h-14 w-auto" />
-          <p className="mt-2 text-sm text-text-on-dark/80">{content.hero.slogan ?? 'Gestión de propiedades · Uruguay'}</p>
+          <Logo variant="blanco" alt={ui.footer.logoAlt(brand.name)} className="h-14 w-auto" />
+          <p className="mt-2 text-sm text-text-on-dark/80">{content.hero.slogan ?? ui.footer.defaultTagline}</p>
         </div>
         <ul className="space-y-2 text-sm">
           {contact.email && (
@@ -296,14 +297,14 @@ export function Footer() {
           {footer.privacyPolicyUrl && (
             <li>
               <a className="underline-offset-4 hover:text-accent hover:underline" href={footer.privacyPolicyUrl}>
-                Política de privacidad
+                {ui.footer.privacy}
               </a>
             </li>
           )}
           {footer.termsUrl && (
             <li>
               <a className="underline-offset-4 hover:text-accent hover:underline" href={footer.termsUrl}>
-                Términos y condiciones
+                {ui.footer.terms}
               </a>
             </li>
           )}
@@ -311,7 +312,7 @@ export function Footer() {
         </ul>
       </div>
       <p className="container-page mt-10 border-t border-text-on-dark/20 pt-6 text-xs text-text-on-dark/70">
-        Mapa: © colaboradores de OpenStreetMap.
+        {ui.footer.mapAttribution}
       </p>
     </footer>
   );

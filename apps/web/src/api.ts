@@ -2,6 +2,8 @@
  * Cliente de la API pública. La web nunca habla con la base de datos: solo con la API.
  * Solo usa variables públicas (VITE_*): aquí no hay secretos.
  */
+import { LOCALE_INFO, locale, ui } from './i18n';
+
 const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
 const TIMEOUT_MS = 15_000;
 
@@ -133,30 +135,16 @@ export class ApiError extends Error {
   }
 }
 
-/** Mensajes para el visitante según el código de respuesta (sin detalles técnicos). */
+/** Mensajes para el visitante según el código de respuesta (sin detalles técnicos), en su idioma. */
 function messageFor(status: number): string {
-  switch (status) {
-    case 400:
-      return 'Revisa los datos ingresados.';
-    case 403:
-      return 'No pudimos verificar que la consulta la envía una persona. Recarga la página e intenta de nuevo.';
-    case 404:
-      return 'Todavía no hay una tarifa publicada para esa combinación. Escríbenos y te cotizamos.';
-    case 422:
-      return 'La ubicación elegida está fuera de Uruguay.';
-    case 429:
-      return 'Hiciste muchas consultas seguidas. Espera un minuto y vuelve a intentar.';
-    case 503:
-      return 'El cotizador todavía no está disponible. Escríbenos y te cotizamos.';
-    case 0:
-      return 'No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo en un minuto.';
-    default:
-      return 'No pudimos completar la consulta. Intenta de nuevo en unos minutos.';
-  }
+  const m = ui.api;
+  return status === 400 || status === 403 || status === 404 || status === 422 || status === 429 || status === 503 || status === 0
+    ? m[status]
+    : m.default;
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  if (!API_URL) throw new ApiError(0, 'Servicio no configurado.');
+  if (!API_URL) throw new ApiError(0, ui.api.notConfigured);
   await ensureApiAwake();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -178,6 +166,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 }
 
+/** Número (km) con el formato del idioma activo. */
+export function formatNumber(value: string): string {
+  return Number(value).toLocaleString(LOCALE_INFO[locale].numberLocale);
+}
+
 export const api = {
   coverage: () => request<Coverage>('/public/coverage'),
   travelEstimate: (point: LatLng) =>
@@ -188,9 +181,9 @@ export const api = {
     request<{ ok: true }>('/public/leads', { method: 'POST', body: JSON.stringify(input) }),
 };
 
-/** Formato de importes en USD para mostrar (es-UY). */
+/** Formato de importes en USD para mostrar, según el idioma. */
 export function formatUsd(value: string): string {
-  return new Intl.NumberFormat('es-UY', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(
+  return new Intl.NumberFormat(LOCALE_INFO[locale].numberLocale, { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(
     Number(value),
   );
 }

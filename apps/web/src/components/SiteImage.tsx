@@ -1,5 +1,6 @@
 import { content } from '../content';
-import { IMAGE_ALT, isImageKey, resolveMedia } from '../images';
+import { isImageKey, resolveMedia } from '../images';
+import { ui } from '../i18n';
 
 const WIDTHS = [480, 768, 1408] as const;
 /** Fondo de la portada: va bajo una capa verde al 85 %, así que se sirve más comprimido (calidad 40). */
@@ -32,7 +33,7 @@ export function SiteImage({
     // Imagen fija incluida en la web: /img/<clave>[-hero]-<ancho>.webp
     const base = variant === 'hero' ? `/img/${image}-hero` : `/img/${image}`;
     url = (w) => `${base}-${w}.webp`;
-    alt = IMAGE_ALT[image];
+    alt = ui.imageAlt[image];
   } else {
     // Imagen subida desde el panel (Etapa D4): <carpeta pública>/[hero-]<ancho>.webp
     const media = resolveMedia(image, content.media);
