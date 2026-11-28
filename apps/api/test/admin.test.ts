@@ -235,6 +235,9 @@ describe('API del panel', { skip }, () => {
 
     it('publica precios y restaura una versión anterior', async () => {
       await fillAllSections();
+      // El cotizador está oculto por defecto: esta prueba cubre el caso "visible".
+      const settings = seedContentSections().settings as Record<string, unknown>;
+      assert.equal((await call('PUT', '/admin/content/sections/settings', { value: { ...settings, showQuoter: true } })).status, 200);
       await call('PUT', '/admin/pricing/travel', TRAVEL);
       await call('PUT', '/admin/pricing/profiles/CASA_PREMIUM/3', SAN_RAFAEL);
       const v1 = await json(await call('POST', '/admin/publications'));

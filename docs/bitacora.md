@@ -655,3 +655,41 @@ web → G4 panel (8 estados) → G5 retiro del cotizador, seguridad, documentaci
 
 **Pruebas:** e2e en limpio landing 16, panel 20, accesibilidad 22 y formulario 15 (escritorio y móvil).
 
+## 2026-11-28 – Pedido del cliente: web en 4 idiomas y ocultar el cotizador (Etapa L0)
+
+**Pedido:**
+- selector de idioma en la landing: español (por defecto), inglés, portugués y alemán;
+- ocultar el cotizador mientras decide;
+- la maqueta del formulario de presentación queda en pausa.
+
+**Decisiones del usuario:**
+- traducciones en borrador revisado por el cliente o una persona nativa;
+- edición por idioma desde el panel;
+- una dirección por idioma (`/`, `/en/`, `/pt/`, `/de/`);
+- interruptor en el panel y mapa sin viático.
+
+**Plan:**
+- L0: interruptor del cotizador;
+- L1: web multilenguaje;
+- L2: contenido por idioma en la base y la API;
+- L3: pestañas por idioma en el panel;
+- L4: borrador de traducciones;
+- L5: cierre.
+
+**L0 hecho** ([ADR-022](adr/ADR-022-interruptor-del-cotizador.md)):
+- interruptor *Mostrar el cotizador*, apagado por defecto;
+- en la web: sin sección, menú ni botón, y el mapa solo de cobertura;
+- en la API pública: 404 en simulaciones y viático; la base sigue disponible para el mapa;
+- seed idempotente que respeta las ediciones.
+
+**Problemas encontrados y corregidos:**
+- **Montos accesibles por la API:** ocultar en la web no bastaba, porque la API pública seguía
+  devolviendo montos. Ahora también se bloquea.
+- **Formateador sin configuración:** reescribió con su estilo todo `Coverage.tsx`. Se restauró y
+  se aplicaron solo los cambios; queda la regla de no formatear archivos enteros.
+- **Texto de Cobertura:** invitaba a "tocar el mapa para ver la distancia". Se quitó la frase solo
+  donde el texto era el original.
+
+**Pruebas:** API 122/122. e2e en limpio: landing 15, panel 20, accesibilidad 22 y formulario 15.
+Verificado también que al encender el interruptor todo vuelve.
+

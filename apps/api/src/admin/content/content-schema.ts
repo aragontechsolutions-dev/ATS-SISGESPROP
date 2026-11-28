@@ -81,6 +81,8 @@ export const CONTENT_SECTIONS = {
     provisional: { kind: 'boolean' },
     clientAccess: { kind: 'enum', values: ['oculto', 'proximamente'] },
     privacyPolicyVersion: { kind: 'string', max: 40, min: 1 },
+    /** Cotizador visible en la web y API del cotizador activa. Por defecto, oculto (28/11/2026). */
+    showQuoter: { kind: 'boolean' },
   },
   brand: { name: s(60) },
   seo: { title: s(70), description: s(170) },

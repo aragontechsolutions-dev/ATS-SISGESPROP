@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { content } from '../content';
+import { content, NAV_ITEMS } from '../content';
 import { Logo } from '../components/Logo';
 
 /** Encabezado: fondo verde bosque, enlaces claros, hover dorado (identidad visual, sección 4). */
@@ -18,7 +18,7 @@ export function Header() {
 
         <nav aria-label="Principal" className="hidden xl:block">
           <ul className="flex items-center gap-5 text-sm whitespace-nowrap">
-            {content.nav.map((item) => (
+            {NAV_ITEMS.map((item) => (
               <li key={item.href}>
                 <a href={item.href} className="underline-offset-4 hover:text-accent hover:underline">
                   {item.label}
@@ -53,7 +53,7 @@ export function Header() {
       {open && (
         <nav id="menu-movil" aria-label="Principal (móvil)" className="border-t border-text-on-dark/20 px-4 pb-4 xl:hidden">
           <ul className="flex flex-col py-2">
-            {content.nav.map((item) => (
+            {NAV_ITEMS.map((item) => (
               <li key={item.href}>
                 <a href={item.href} onClick={close} className="block py-3 text-base hover:text-accent">
                   {item.label}

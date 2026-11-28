@@ -38,9 +38,11 @@ export function Hero() {
             <a href="#contacto" className="btn bg-background text-primary hover:bg-surface">
               {hero.cta}
             </a>
-            <a href="#cotizador" className="btn-on-dark">
-              {hero.secondaryCta}
-            </a>
+            {content.showQuoter && (
+              <a href="#cotizador" className="btn-on-dark">
+                {hero.secondaryCta}
+              </a>
+            )}
           </div>
           {hero.slogan && <p className="mt-8 text-lg font-semibold tracking-wide">{hero.slogan}</p>}
           {hero.badges.length > 0 && (

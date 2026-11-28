@@ -1,3 +1,4 @@
+import type { Prisma } from '../src/generated/prisma/client.ts';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -18,6 +19,9 @@ let ipCounter = 0;
 const nextIp = () => `203.0.113.${(ipCounter++ % 250) + 1}`;
 
 /** Cobertura, estimación de viático y formulario de consultas (Bloque C). Requiere TEST_DATABASE_URL. */
+/** Publicación con el cotizador visible (Ajustes → showQuoter). Por defecto está oculto. */
+const QUOTER_ON = { sections: { settings: { showQuoter: true } } };
+
 const skip = !TEST_DATABASE_URL ? 'TEST_DATABASE_URL no definida' : false;
 
 const BASE = { lat: -34.9606, lng: -54.9489 }; // Punta del Este (dato de prueba)
@@ -57,7 +61,7 @@ describe('Endpoints públicos – cobertura y consultas', { skip }, () => {
 
   const publish = () =>
     ctx.prisma.publication.create({
-      data: { publishedById: adminId, snapshot: { pricing: { travel: TRAVEL, profiles: [PROFILE], params: { TERRITORY_TOLERANCE_KM: '2' } } } },
+      data: { publishedById: adminId, snapshot: { content: QUOTER_ON, pricing: { travel: TRAVEL, profiles: [PROFILE], params: { TERRITORY_TOLERANCE_KM: '2' } } } },
     });
 
   before(async () => {
@@ -87,6 +91,37 @@ describe('Endpoints públicos – cobertura y consultas', { skip }, () => {
       assert.equal(res.status, 200);
       assert.deepEqual(await res.json(), { baseLabel: 'Base de prueba', baseLat: BASE.lat, baseLng: BASE.lng });
     });
+  });
+
+  describe('cotizador oculto (Ajustes → "Mostrar cotizador" apagado, el valor por defecto)', () => {
+    const publishHidden = (settings: Prisma.InputJsonObject | null) =>
+      ctx.prisma.publication.create({
+        data: {
+          publishedById: adminId,
+          snapshot: {
+            ...(settings ? { content: { sections: { settings } } } : {}),
+            pricing: { travel: TRAVEL, profiles: [PROFILE], params: { TERRITORY_TOLERANCE_KM: '2' } },
+          },
+        },
+      });
+    for (const [name, settings] of [
+      ['apagado', { showQuoter: false }],
+      ['sin el ajuste (publicaciones anteriores)', {}],
+      ['valor no booleano', { showQuoter: 'true' }],
+      ['publicación sin contenido', null],
+    ] as const) {
+      it(`${name}: la API no devuelve montos (404) aunque haya perfiles y base publicados`, async () => {
+        await publishHidden(settings);
+        const sim = await post('/public/simulations', { propertyTypeCode: 'CASA_PREMIUM', serviceLevel: 3, ...JOSE_IGNACIO });
+        assert.equal(sim.status, 404);
+        assert.ok(!JSON.stringify(await sim.json()).match(/\d+\.\d{2}/), 'sin montos en la respuesta');
+        assert.equal((await post('/public/travel-estimate', JOSE_IGNACIO)).status, 404);
+        // La base sigue disponible para mostrar la zona en el mapa (sin montos).
+        const cov = await fetch(`${ctx.baseUrl}/public/coverage`);
+        assert.equal(cov.status, 200);
+        assert.deepEqual(Object.keys((await cov.json()) as object).sort(), ['baseLabel', 'baseLat', 'baseLng']);
+      });
+    }
   });
 
   describe('POST /public/travel-estimate', () => {

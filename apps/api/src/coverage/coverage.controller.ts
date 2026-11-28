@@ -30,11 +30,12 @@ export class CoverageController {
   @Public()
   @Get('coverage')
   async coverage(): Promise<{ baseLabel: string; baseLat: number; baseLng: number }> {
-    const { pricing } = await this.publications.getPricing();
+    // La base se muestra en el mapa aunque el cotizador esté oculto (solo zona, sin montos).
+    const { pricing } = await this.publications.getPricing({ requireQuoter: false });
     return { baseLabel: pricing.travel.baseLabel, baseLat: pricing.travel.baseLat, baseLng: pricing.travel.baseLng };
   }
 
-  /** Distancia y viático por visita (ida y vuelta) para un punto del mapa. */
+  /** Distancia y viático por visita (ida y vuelta) para un punto del mapa. 404 con el cotizador oculto. */
   @Public()
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Post('travel-estimate')

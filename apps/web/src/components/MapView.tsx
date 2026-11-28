@@ -20,11 +20,13 @@ const URUGUAY_CENTER: L.LatLngExpression = [-32.6, -55.9];
 interface Props {
   base: Coverage | null;
   point: LatLng | null;
-  onPick: (point: LatLng) => void;
-  onOutside: () => void;
+  /** Sin onPick el mapa solo muestra la zona de cobertura (cotizador oculto): no responde a clics. */
+  onPick?: (point: LatLng) => void;
+  onOutside?: () => void;
 }
 
 export default function MapView({ base, point, onPick, onOutside }: Props) {
+  const interactive = Boolean(onPick);
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const pointLayer = useRef<L.CircleMarker | null>(null);
@@ -54,9 +56,10 @@ export default function MapView({ base, point, onPick, onOutside }: Props) {
     }).addTo(map);
 
     map.on('click', (e: L.LeafletMouseEvent) => {
+      if (!handlers.current.onPick) return; // modo solo cobertura
       const picked = { lat: Number(e.latlng.lat.toFixed(6)), lng: Number(e.latlng.lng.toFixed(6)) };
       if (isWithinTerritory(picked, GEOMETRY, TOLERANCE_KM)) handlers.current.onPick(picked);
-      else handlers.current.onOutside();
+      else handlers.current.onOutside?.();
     });
     mapRef.current = map;
     return () => {
@@ -106,9 +109,14 @@ export default function MapView({ base, point, onPick, onOutside }: Props) {
       // isolate: crea un contexto de apilamiento propio. Leaflet usa z-index de 400 a 1000 en sus
       // capas y controles; sin esto quedaban por encima del menú fijo (z-40) al hacer scroll.
       className="isolate h-[420px] w-full rounded-lg border border-border md:h-[520px]"
-      role="application"
-      aria-label="Mapa de Uruguay. Haz clic o toca donde está tu propiedad."
+      role={interactive ? 'application' : 'region'}
+      aria-label={
+        interactive
+          ? 'Mapa de Uruguay. Haz clic o toca donde está tu propiedad.'
+          : 'Mapa de Uruguay con la zona de cobertura y nuestra base de operaciones.'
+      }
       data-testid="coverage-map"
+      data-interactive={interactive ? 'true' : 'false'}
     />
   );
 }

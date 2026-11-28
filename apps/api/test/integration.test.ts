@@ -10,6 +10,9 @@ import { TEST_ADMIN_ID, TEST_DATABASE_URL, createApp, createKeys, insertAdmin, r
  * Pruebas de integración contra PostgreSQL real con las migraciones aplicadas.
  * Requieren TEST_DATABASE_URL; si no está definida se omiten (ver docs/guia-tecnica.md).
  */
+/** Publicación con el cotizador visible (Ajustes → showQuoter). Por defecto está oculto. */
+const QUOTER_ON = { sections: { settings: { showQuoter: true } } };
+
 const skip = !TEST_DATABASE_URL ? 'TEST_DATABASE_URL no definida' : false;
 
 // Perfil "Casa San Rafael" de la planilla (solo como dato de prueba).
@@ -41,7 +44,7 @@ describe('API – integración', { skip }, () => {
     await ctx.prisma.publication.create({
       data: {
         publishedById: adminId,
-        snapshot: { pricing: { travel: TRAVEL, profiles: [SAN_RAFAEL], params: { TERRITORY_TOLERANCE_KM: '2' } } },
+        snapshot: { content: QUOTER_ON, pricing: { travel: TRAVEL, profiles: [SAN_RAFAEL], params: { TERRITORY_TOLERANCE_KM: '2' } } },
       },
     });
   }

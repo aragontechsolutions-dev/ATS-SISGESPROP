@@ -60,6 +60,12 @@ export function quoteFor(pricing: PricingSnapshot, propertyTypeCode: string, ser
   return { profile, travel, toleranceKm, fee };
 }
 
+/** true solo si la publicación tiene el cotizador encendido de forma explícita (por defecto, oculto). */
+export function quoterEnabled(snapshot: unknown): boolean {
+  const s = snapshot as { content?: { sections?: { settings?: { showQuoter?: unknown } } } } | null;
+  return s?.content?.sections?.settings?.showQuoter === true;
+}
+
 export interface PublishedPricing {
   publicationId: string;
   pricing: PricingSnapshot;
@@ -77,12 +83,20 @@ export class PublicationService {
     return this.prisma.publication.findFirst({ orderBy: { publishedAt: 'desc' } });
   }
 
-  /** Lanza 503 si todavía no hay una publicación con parámetros válidos. */
-  async getPricing(): Promise<PublishedPricing> {
+  /**
+   * Parámetros publicados. Lanza 503 si todavía no hay una publicación con parámetros válidos y,
+   * salvo `requireQuoter: false`, 404 si el cotizador está oculto (Ajustes → "Mostrar cotizador",
+   * pedido del cliente del 28/11/2026): ocultarlo solo en la web no basta, porque la API pública
+   * seguiría devolviendo montos a quien la llame directo.
+   */
+  async getPricing(opts: { requireQuoter?: boolean } = {}): Promise<PublishedPricing> {
     const publication = await this.latest();
     const pricing = publication ? parsePricingSnapshot(publication.snapshot) : null;
     if (!publication || !pricing) {
       throw new ServiceUnavailableException('El cotizador aún no está configurado');
+    }
+    if ((opts.requireQuoter ?? true) && !quoterEnabled(publication.snapshot)) {
+      throw new NotFoundException('El cotizador no está disponible');
     }
     return { publicationId: publication.id, pricing };
   }

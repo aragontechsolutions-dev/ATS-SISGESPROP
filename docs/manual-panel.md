@@ -81,6 +81,12 @@ A la izquierda está la lista de secciones de la página. Elija una, cambie los 
 | Contacto | Teléfono, WhatsApp, email y dirección. Si se dejan vacíos, no se muestran. **Con el WhatsApp cargado, aparece un botón fijo "Escríbenos por WhatsApp" en toda la web** |
 | Pie de página | Datos legales y enlaces a la política de privacidad y a los términos (deben empezar con `https://`) |
 
+**Ajustes generales → "Mostrar el cotizador".** Está **apagado**: la web no muestra el cotizador,
+ni su enlace en el menú, ni el botón "Calcular mi abono", y el mapa de Cobertura solo muestra la
+zona (sin distancia ni viático). Para volver a mostrarlo, márquelo, guarde y **publique**. Si lo
+enciende, revise el texto de *Cobertura*: puede volver a invitar a tocar el mapa para ver la
+distancia.
+
 **Ajustes generales → "Contenido provisorio".** Mientras esté marcado, la web muestra un aviso de
 vista previa y Google no la indexa. **Desmárquelo solo cuando todos los textos estén aprobados.**
 

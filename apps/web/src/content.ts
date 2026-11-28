@@ -39,6 +39,12 @@ export interface FaqItem {
 
 export interface SiteContent {
   provisional: boolean;
+  /**
+   * Cotizador visible (Panel → Ajustes → "Mostrar cotizador"). Por defecto OCULTO (pedido del
+   * cliente, 28/11/2026): sin sección, sin enlace en el menú, sin botón en la portada y mapa solo de
+   * cobertura. La API también lo bloquea (404) con el interruptor apagado.
+   */
+  showQuoter: boolean;
   /** Imágenes subidas que usa la publicación (id → texto alternativo y carpeta pública). */
   media: Record<string, MediaRef>;
   brand: { name: string };
@@ -109,6 +115,7 @@ const BASE_PROPERTY_TYPES: PropertyTypeOption[] = [
 
 const FALLBACK_CONTENT: SiteContent = {
   provisional: true,
+  showQuoter: false,
   media: {},
   /** Nombre confirmado por el cliente (P-1). Logo y dominio: pendientes. */
   brand: { name: 'PRIVAT' },
@@ -286,7 +293,7 @@ const FALLBACK_CONTENT: SiteContent = {
   coverage: {
     "eyebrow": "Cobertura",
     "title": "Gestión de propiedades en Maldonado, Punta del Este y zonas seleccionadas de Uruguay",
-    "text": "Nuestra operación se concentra en Maldonado y Punta del Este, con posibilidad de atender otras localidades según las características del inmueble y el alcance del servicio. Toca el mapa donde está tu propiedad para ver la distancia aproximada desde nuestra base.",
+    "text": "Nuestra operación se concentra en Maldonado y Punta del Este, con posibilidad de atender otras localidades según las características del inmueble y el alcance del servicio.",
     "viaticoNote": "La distancia es una estimación: línea recta corregida por un factor de ruta. El valor definitivo se confirma en la propuesta personalizada."
   },
   quoter: {
@@ -488,7 +495,8 @@ const FALLBACK_CONTENT: SiteContent = {
 
 interface PublishedContent {
   sections: {
-    settings: { provisional: boolean; clientAccess: SiteContent['clientAccess']; privacyPolicyVersion: string };
+    /** showQuoter no existe en publicaciones anteriores al 28/11/2026: se toma como oculto. */
+    settings: { provisional: boolean; clientAccess: SiteContent['clientAccess']; privacyPolicyVersion: string; showQuoter?: boolean };
     brand: SiteContent['brand'];
     seo: SiteContent['seo'];
     nav: { items: SiteContent['nav'] };
@@ -522,6 +530,7 @@ function fromPublished(p: PublishedContent): SiteContent {
   const s = p.sections;
   return {
     provisional: s.settings.provisional,
+    showQuoter: s.settings.showQuoter === true,
     media: p.media && typeof p.media === 'object' ? p.media : {},
     clientAccess: s.settings.clientAccess,
     privacyPolicyVersion: s.settings.privacyPolicyVersion,
@@ -551,6 +560,9 @@ function fromPublished(p: PublishedContent): SiteContent {
 }
 
 export const content: SiteContent = published ? fromPublished(published) : FALLBACK_CONTENT;
+
+/** Enlaces del menú: sin "Cotizador" mientras el cotizador esté oculto. */
+export const NAV_ITEMS = content.nav.filter((item) => content.showQuoter || item.href !== '#cotizador');
 
 /** Nombres publicados de los tipos de propiedad (el segmento del formulario es fijo por código). */
 export const PROPERTY_TYPES: PropertyTypeOption[] = BASE_PROPERTY_TYPES.map((t) => ({

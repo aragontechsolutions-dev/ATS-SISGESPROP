@@ -6,6 +6,8 @@ import { ApiWakingNotice } from '../components/ApiWakingNotice';
 const MapView = lazy(() => import('../components/MapView'));
 
 interface Props {
+  /** false: solo zona de cobertura (cotizador oculto): sin clic, sin distancia ni viático. */
+  interactive: boolean;
   point: LatLng | null;
   onPointChange: (point: LatLng | null) => void;
 }
@@ -29,7 +31,7 @@ function useNearViewport<T extends Element>(margin = '300px') {
   return { ref, near };
 }
 
-export function Coverage({ point, onPointChange }: Props) {
+export function Coverage({ interactive, point, onPointChange }: Props) {
   const { coverage } = content;
   const { ref, near } = useNearViewport<HTMLDivElement>();
   const [base, setBase] = useState<CoverageData | null>(null);
@@ -43,7 +45,7 @@ export function Coverage({ point, onPointChange }: Props) {
   }, [near]);
 
   useEffect(() => {
-    if (!point) {
+    if (!interactive || !point) {
       setEstimate(null);
       return;
     }
@@ -62,7 +64,7 @@ export function Coverage({ point, onPointChange }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [point]);
+  }, [interactive, point]);
 
   return (
     <section id="cobertura" className="section bg-background" aria-labelledby="cobertura-titulo">
@@ -74,58 +76,67 @@ export function Coverage({ point, onPointChange }: Props) {
           </h2>
           <p className="mt-4 text-lg text-text-secondary">{coverage.text}</p>
 
-          <div className="mt-8 rounded-lg border border-border bg-surface p-5" aria-live="polite">
-            <ApiWakingNotice />
-            {!point && !error && <p className="text-text-secondary">Todavía no elegiste una ubicación.</p>}
-            {loading && <p>Calculando…</p>}
-            {error && (
-              <p className="font-semibold text-error" role="alert">
-                <span aria-hidden="true">⚠ </span>
-                {error}
-              </p>
-            )}
-            {estimate && !loading && (
-              <dl className="grid grid-cols-2 gap-4" data-testid="travel-estimate">
-                <div>
-                  <dt className="text-sm text-text-secondary">Distancia aproximada</dt>
-                  <dd className="text-2xl font-bold">{Number(estimate.distanceKm).toLocaleString('es-UY')} km</dd>
+          {/* Distancia y viático: solo con el cotizador visible (Ajustes → "Mostrar cotizador"). */}
+          {interactive && (
+            <>
+            <div className="mt-8 rounded-lg border border-border bg-surface p-5" aria-live="polite">
+              <ApiWakingNotice />
+              {!point && !error && <p className="text-text-secondary">Todavía no elegiste una ubicación.</p>}
+              {loading && <p>Calculando…</p>}
+              {error && (
+                <p className="font-semibold text-error" role="alert">
+                  <span aria-hidden="true">⚠ </span>
+                  {error}
+                </p>
+              )}
+              {estimate && !loading && (
+                <dl className="grid grid-cols-2 gap-4" data-testid="travel-estimate">
+                  <div>
+                    <dt className="text-sm text-text-secondary">Distancia aproximada</dt>
+                    <dd className="text-2xl font-bold">{Number(estimate.distanceKm).toLocaleString('es-UY')} km</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-text-secondary">Viático por visita</dt>
+                    <dd className="text-2xl font-bold">{formatUsd(estimate.travelCostPerVisit)}</dd>
+                  </div>
+                </dl>
+              )}
+              {point && (
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <a href="#cotizador" className="btn-primary">
+                    Usar en el cotizador
+                  </a>
+                  <button type="button" className="btn-secondary" onClick={() => onPointChange(null)}>
+                    Borrar ubicación
+                  </button>
                 </div>
-                <div>
-                  <dt className="text-sm text-text-secondary">Viático por visita</dt>
-                  <dd className="text-2xl font-bold">{formatUsd(estimate.travelCostPerVisit)}</dd>
-                </div>
-              </dl>
-            )}
-            {point && (
-              <div className="mt-4 flex flex-wrap gap-3">
-                <a href="#cotizador" className="btn-primary">
-                  Usar en el cotizador
-                </a>
-                <button type="button" className="btn-secondary" onClick={() => onPointChange(null)}>
-                  Borrar ubicación
-                </button>
-              </div>
-            )}
-          </div>
-          <p className="mt-4 text-sm text-text-secondary">{coverage.viaticoNote}</p>
-          <p className="mt-2 text-sm text-text-secondary">
-            ¿No puedes usar el mapa? <a href="#contacto" className="font-semibold text-primary underline">Escríbenos</a> y
-            te ayudamos.
-          </p>
+              )}
+            </div>
+            <p className="mt-4 text-sm text-text-secondary">{coverage.viaticoNote}</p>
+            <p className="mt-2 text-sm text-text-secondary">
+              ¿No puedes usar el mapa? <a href="#contacto" className="font-semibold text-primary underline">Escríbenos</a> y
+              te ayudamos.
+            </p>
+            </>
+          )}
         </div>
 
         <div ref={ref}>
           {near ? (
             <Suspense fallback={<MapPlaceholder text="Cargando mapa…" />}>
-              <MapView
-                base={base}
-                point={point}
-                onPick={(p) => {
-                  setError(null);
-                  onPointChange(p);
-                }}
-                onOutside={() => setError('La ubicación elegida está fuera de Uruguay.')}
-              />
+              {interactive ? (
+                <MapView
+                  base={base}
+                  point={point}
+                  onPick={(p) => {
+                    setError(null);
+                    onPointChange(p);
+                  }}
+                  onOutside={() => setError('La ubicación elegida está fuera de Uruguay.')}
+                />
+              ) : (
+                <MapView base={base} point={null} />
+              )}
             </Suspense>
           ) : (
             <MapPlaceholder text="El mapa se carga al llegar a esta sección." />

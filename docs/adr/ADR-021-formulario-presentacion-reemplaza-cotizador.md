@@ -1,6 +1,6 @@
 # ADR-021: El formulario de presentación reemplaza al cotizador
 
-**Fecha:** 12/11/2026 · **Estado:** Aceptada (maqueta en revisión por el cliente) · **Reemplaza:**
+**Fecha:** 12/11/2026 · **Estado:** **En pausa** (28/11/2026, a pedido del cliente: mientras decide, el cotizador se oculta con un interruptor, ADR-022) · **Reemplaza:**
 ADR-003 (cotizador en el servidor), ADR-019 (base de operaciones), partes de ADR-009 y ADR-018
 
 ## Contexto
