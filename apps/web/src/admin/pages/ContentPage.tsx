@@ -5,6 +5,7 @@ import { ImageSelect } from '../media';
 import { Alert, errorStatus, PageTitle, Panel, TextField, useLoad, type Status } from '../ui';
 
 interface ContentData {
+  locale: 'es';
   sections: Record<string, Record<string, unknown>>;
   missingSections: string[];
   services: Array<{ level: number; name: string; description: string; items: string[] }>;
@@ -12,7 +13,48 @@ interface ContentData {
   testimonials: Array<{ id: string; author: string; text: string; authorizedAt: string; visible: boolean }>;
 }
 
+/** Contenido de un idioma traducido (en, pt, de): lo traducido y el español como referencia. */
+interface TranslationData {
+  locale: Exclude<Lang, 'es'>;
+  sections: Record<string, Record<string, unknown>>;
+  sectionNames: string[];
+  missing: string[];
+  reference: { sections: Record<string, Record<string, unknown>>; services: ContentData['services'] };
+  services: ContentData['services'];
+  faq: ContentData['faq'];
+}
+
+type Lang = 'es' | 'en' | 'pt' | 'de';
+const LANGS: Array<{ id: Lang; label: string }> = [
+  { id: 'es', label: 'Español' },
+  { id: 'en', label: 'English' },
+  { id: 'pt', label: 'Português' },
+  { id: 'de', label: 'Deutsch' },
+];
+
 export function ContentPage() {
+  const [lang, setLang] = useState<Lang>('es');
+  return (
+    <>
+      <PageTitle hint="Los cambios se guardan como borrador. Llegan a la web al pulsar Publicar.">Contenidos</PageTitle>
+      <nav aria-label="Idioma del contenido" className="mb-6">
+        <ul className="flex flex-wrap gap-2">
+          {LANGS.map((l) => (
+            <li key={l.id}>
+              <button type="button" aria-pressed={l.id === lang} onClick={() => setLang(l.id)}
+                className={`rounded-md border px-4 py-2 text-sm font-semibold ${l.id === lang ? 'border-primary bg-primary text-text-on-dark' : 'border-border bg-surface hover:border-primary'}`}>
+                {l.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {lang === 'es' ? <SpanishContent /> : <TranslationContent key={lang} lang={lang} />}
+    </>
+  );
+}
+
+function SpanishContent() {
   const load = useCallback(() => adminJson<ContentData>('/admin/content'), []);
   const { data, status, reload } = useLoad(load);
   const [current, setCurrent] = useState(SECTIONS[0]!.id);
@@ -22,42 +64,108 @@ export function ContentPage() {
 
   return (
     <>
-      <PageTitle hint="Los cambios se guardan como borrador. Llegan a la web al pulsar Publicar.">Contenidos</PageTitle>
       {data.missingSections.length > 0 && (
         <Alert kind="info" message="Secciones sin contenido (no se puede publicar hasta completarlas):" details={data.missingSections} />
       )}
       <div className="mt-4 grid gap-6 lg:grid-cols-[220px_1fr]">
-        <nav aria-label="Secciones">
-          <ul className="space-y-1">
-            {SECTIONS.map((s) => (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  aria-current={s.id === current ? 'true' : undefined}
-                  onClick={() => setCurrent(s.id)}
-                  className={`w-full rounded-md px-3 py-2 text-left text-sm ${s.id === current ? 'bg-primary text-text-on-dark' : 'hover:bg-surface'}`}
-                >
-                  {s.title}
-                  {data.missingSections.includes(s.id) && <span className="ml-1 text-xs">(vacía)</span>}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <SectionNav sections={SECTIONS} current={current} onSelect={setCurrent} flagged={data.missingSections} flagLabel="(vacía)" />
         <div>
           <SectionForm key={section.id} section={section} initial={data.sections[section.id]} onSaved={reload} />
           {section.id === 'services' && <ServiceLevels services={data.services} onSaved={reload} />}
         </div>
       </div>
-      <FaqEditor items={data.faq} onChanged={reload} />
+      <FaqEditor lang="es" items={data.faq} onChanged={reload} />
       <TestimonialEditor items={data.testimonials} onChanged={reload} />
     </>
   );
 }
 
+/**
+ * Traducción (ADR-023). Se precarga con el español y se muestra el original como referencia.
+ * Lo compartido (imágenes, destinos del menú, teléfono, WhatsApp, correo) no se edita aquí.
+ */
+function TranslationContent({ lang }: { lang: Exclude<Lang, 'es'> }) {
+  const load = useCallback(() => adminJson<TranslationData>(`/admin/content?locale=${lang}`), [lang]);
+  const { data, status, reload } = useLoad(load);
+  const sections = SECTIONS.filter((s) => data?.sectionNames.includes(s.id));
+  const [current, setCurrent] = useState('seo');
+
+  if (!data) return status ? <Alert {...status} /> : <p role="status">Cargando…</p>;
+  const section = sections.find((s) => s.id === current) ?? sections[0]!;
+  const name = LANGS.find((l) => l.id === lang)!.label;
+
+  return (
+    <>
+      <Alert kind="info" message={`Traducción al ${name}: lo que no traduzcas se muestra en español.`}
+        details={[
+          'Las traducciones iniciales son un borrador: revísalas con una persona nativa antes de quitar "Contenido provisorio".',
+          'Imágenes, menú, teléfono, WhatsApp y correo son los del español (se editan en la pestaña Español).',
+          ...(data.missing.length ? [`Sin traducir: ${data.missing.map((m) => SECTIONS.find((s) => s.id === m)?.title ?? (m === 'faq' ? 'Preguntas frecuentes' : m === 'niveles' ? 'Niveles de servicio' : m)).join(', ')}.`] : []),
+        ]} />
+      <div className="mt-4 grid gap-6 lg:grid-cols-[220px_1fr]">
+        <SectionNav sections={sections} current={section.id} onSelect={setCurrent} flagged={data.missing} flagLabel="(sin traducir)" />
+        <div>
+          <SectionForm key={`${lang}-${section.id}`} section={section} lang={lang}
+            initial={data.sections[section.id] ?? data.reference.sections[section.id]}
+            reference={data.reference.sections[section.id]}
+            translated={Boolean(data.sections[section.id])} onSaved={reload} />
+          {section.id === 'services' && (
+            <ServiceLevels lang={lang} reference={data.reference.services}
+              services={data.reference.services.map((r) => data.services.find((t) => t.level === r.level) ?? r)} onSaved={reload} />
+          )}
+        </div>
+      </div>
+      <FaqEditor lang={lang} items={data.faq} onChanged={reload} />
+    </>
+  );
+}
+
+function SectionNav({ sections, current, onSelect, flagged, flagLabel }: {
+  sections: typeof SECTIONS;
+  current: string;
+  onSelect: (id: string) => void;
+  flagged: string[];
+  flagLabel: string;
+}) {
+  return (
+    <nav aria-label="Secciones">
+      <ul className="space-y-1">
+        {sections.map((s) => (
+          <li key={s.id}>
+            <button
+              type="button"
+              aria-current={s.id === current ? 'true' : undefined}
+              onClick={() => onSelect(s.id)}
+              className={`w-full rounded-md px-3 py-2 text-left text-sm ${s.id === current ? 'bg-primary text-text-on-dark' : 'hover:bg-surface'}`}
+            >
+              {s.title}
+              {flagged.includes(s.id) && <span className="ml-1 text-xs">{flagLabel}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** Campos comunes a todos los idiomas: no se muestran al traducir (los toma la API del español). */
+function isShared(sectionId: string, f: FieldMeta): boolean {
+  return f.kind === 'image' || f.kind === 'enum' || f.kind === 'bool' || f.kind === 'email' || (sectionId === 'contact' && (f.key === 'phone' || f.key === 'whatsapp'));
+}
+
 // ---------------- Editor genérico de sección ----------------
 
-function SectionForm({ section, initial, onSaved }: { section: (typeof SECTIONS)[number]; initial?: Record<string, unknown>; onSaved: () => void }) {
+function SectionForm({ section, initial, onSaved, lang = 'es', reference, translated = true }: {
+  section: (typeof SECTIONS)[number];
+  initial?: Record<string, unknown>;
+  onSaved: () => void;
+  lang?: Lang;
+  /** Al traducir: el texto en español de la sección (se muestra como referencia). */
+  reference?: Record<string, unknown>;
+  /** Al traducir: false si todavía no hay traducción guardada (se precargó el español). */
+  translated?: boolean;
+}) {
+  const translating = lang !== 'es';
   const build = () => Object.fromEntries(section.fields.map((f) => [f.key, initial?.[f.key] ?? emptyValue(f)]));
   const [value, setValue] = useState<Record<string, unknown>>(build);
   const [status, setStatus] = useState<Status>(null);
@@ -68,7 +176,7 @@ function SectionForm({ section, initial, onSaved }: { section: (typeof SECTIONS)
     e.preventDefault();
     setBusy(true);
     try {
-      await adminJson(`/admin/content/sections/${section.id}`, send('PUT', { value }));
+      await adminJson(`/admin/content/sections/${section.id}${translating ? `?locale=${lang}` : ''}`, send('PUT', { value }));
       setStatus({ kind: 'ok', message: 'Guardado en borrador.' });
       onSaved();
     } catch (err) {
@@ -81,8 +189,13 @@ function SectionForm({ section, initial, onSaved }: { section: (typeof SECTIONS)
   return (
     <Panel title={section.title}>
       <form onSubmit={save} className="space-y-4">
-        {section.fields.map((f) => (
-          <FieldInput key={f.key} id={`${section.id}-${f.key}`} field={f} value={value[f.key]} onChange={(v) => setValue({ ...value, [f.key]: v })} />
+        {translating && !translated && (
+          <p className="rounded-md bg-background p-3 text-sm">Todavía no hay traducción: se precargó el texto en español para que lo reemplaces.</p>
+        )}
+        {section.fields.filter((f) => !translating || !isShared(section.id, f)).map((f) => (
+          <FieldInput key={f.key} id={`${section.id}-${f.key}`} field={f} value={value[f.key]} onChange={(v) => setValue({ ...value, [f.key]: v })}
+            translating={translating} sectionId={section.id}
+            reference={translating && (f.kind === 'text' || f.kind === 'textarea') ? (reference?.[f.key] as string | null | undefined) : undefined} />
         ))}
         <button className="btn-primary" disabled={busy}>{busy ? 'Guardando…' : 'Guardar borrador'}</button>
         {status && <Alert {...status} />}
@@ -91,12 +204,22 @@ function SectionForm({ section, initial, onSaved }: { section: (typeof SECTIONS)
   );
 }
 
-function FieldInput({ id, field, value, onChange }: { id: string; field: FieldMeta; value: unknown; onChange: (v: unknown) => void }) {
+function FieldInput({ id, field, value, onChange, translating = false, sectionId = '', reference }: {
+  id: string;
+  field: FieldMeta;
+  value: unknown;
+  onChange: (v: unknown) => void;
+  translating?: boolean;
+  sectionId?: string;
+  /** Texto original en español (solo al traducir). */
+  reference?: string | null;
+}) {
   switch (field.kind) {
     case 'text':
     case 'textarea':
       return (
-        <TextField id={id} label={field.label} hint={field.hint} value={(value as string | null) ?? ''} maxLength={field.max}
+        <TextField id={id} label={field.label} value={(value as string | null) ?? ''} maxLength={field.max}
+          hint={reference ? `Español: ${reference}` : field.hint}
           multiline={field.kind === 'textarea'} onChange={(v) => onChange(field.optional && v === '' ? null : v)} />
       );
     case 'url':
@@ -143,14 +266,15 @@ function FieldInput({ id, field, value, onChange }: { id: string; field: FieldMe
           <legend className="px-1 text-sm font-semibold">{field.label}</legend>
           {list.map((item, i) => (
             <div key={i} className="mb-4 space-y-2 border-b border-border pb-4">
-              {field.fields.map((sub) => (
-                <FieldInput key={sub.key} id={`${id}-${i}-${sub.key}`} field={sub} value={item[sub.key]}
+              {field.fields.filter((sub) => !translating || !isShared(sectionId, sub)).map((sub) => (
+                <FieldInput key={sub.key} id={`${id}-${i}-${sub.key}`} field={sub} value={item[sub.key]} translating={translating} sectionId={sectionId}
                   onChange={(v) => onChange(list.map((x, j) => (j === i ? { ...x, [sub.key]: v } : x)))} />
               ))}
-              <button type="button" className="btn-secondary" onClick={() => onChange(list.filter((_, j) => j !== i))}>Quitar</button>
+              {/* Al traducir, la lista tiene los mismos ítems que en español: solo se traducen sus textos. */}
+              {!translating && <button type="button" className="btn-secondary" onClick={() => onChange(list.filter((_, j) => j !== i))}>Quitar</button>}
             </div>
           ))}
-          {list.length < field.maxItems && (
+          {!translating && list.length < field.maxItems && (
             <button type="button" className="btn-secondary" onClick={() => onChange([...list, Object.fromEntries(field.fields.map((s) => [s.key, emptyValue(s)]))])}>Agregar</button>
           )}
         </fieldset>
@@ -161,15 +285,27 @@ function FieldInput({ id, field, value, onChange }: { id: string; field: FieldMe
 
 // ---------------- Niveles de servicio ----------------
 
-function ServiceLevels({ services, onSaved }: { services: ContentData['services']; onSaved: () => void }) {
+function ServiceLevels({ services, onSaved, lang = 'es', reference }: {
+  services: ContentData['services'];
+  onSaved: () => void;
+  lang?: Lang;
+  reference?: ContentData['services'];
+}) {
   return (
     <>
-      {services.map((s) => <ServiceLevelForm key={s.level} service={s} onSaved={onSaved} />)}
+      {services.map((s) => (
+        <ServiceLevelForm key={`${lang}-${s.level}`} service={s} onSaved={onSaved} lang={lang} reference={reference?.find((r) => r.level === s.level)} />
+      ))}
     </>
   );
 }
 
-function ServiceLevelForm({ service, onSaved }: { service: ContentData['services'][number]; onSaved: () => void }) {
+function ServiceLevelForm({ service, onSaved, lang, reference }: {
+  service: ContentData['services'][number];
+  onSaved: () => void;
+  lang: Lang;
+  reference?: ContentData['services'][number];
+}) {
   const [name, setName] = useState(service.name);
   const [description, setDescription] = useState(service.description);
   const [items, setItems] = useState(service.items.join('\n'));
@@ -177,7 +313,7 @@ function ServiceLevelForm({ service, onSaved }: { service: ContentData['services
   async function save(e: FormEvent) {
     e.preventDefault();
     try {
-      await adminJson(`/admin/content/service-levels/${service.level}`, send('PUT', { name, description, items: items.split('\n').map((i) => i.trim()).filter(Boolean) }));
+      await adminJson(`/admin/content/service-levels/${service.level}${lang !== 'es' ? `?locale=${lang}` : ''}`, send('PUT', { name, description, items: items.split('\n').map((i) => i.trim()).filter(Boolean) }));
       setStatus({ kind: 'ok', message: 'Guardado en borrador.' });
       onSaved();
     } catch (err) {
@@ -188,9 +324,9 @@ function ServiceLevelForm({ service, onSaved }: { service: ContentData['services
   return (
     <Panel title={`Nivel ${service.level}`}>
       <form onSubmit={save} className="space-y-3">
-        <TextField id={`${id}-name`} label="Nombre" value={name} onChange={setName} maxLength={80} required />
-        <TextField id={`${id}-desc`} label="Descripción" value={description} onChange={setDescription} maxLength={400} multiline required />
-        <TextField id={`${id}-items`} label="Qué incluye (una línea por ítem)" value={items} onChange={setItems} multiline />
+        <TextField id={`${id}-name`} label="Nombre" value={name} onChange={setName} maxLength={80} required hint={reference && `Español: ${reference.name}`} />
+        <TextField id={`${id}-desc`} label="Descripción" value={description} onChange={setDescription} maxLength={400} multiline required hint={reference && `Español: ${reference.description}`} />
+        <TextField id={`${id}-items`} label="Qué incluye (una línea por ítem)" value={items} onChange={setItems} multiline hint={reference && `Español: ${reference.items.join(' · ')}`} />
         <button className="btn-primary">Guardar borrador</button>
         {status && <Alert {...status} />}
       </form>
@@ -200,7 +336,7 @@ function ServiceLevelForm({ service, onSaved }: { service: ContentData['services
 
 // ---------------- Preguntas frecuentes ----------------
 
-function FaqEditor({ items, onChanged }: { items: ContentData['faq']; onChanged: () => void }) {
+function FaqEditor({ items, onChanged, lang }: { items: ContentData['faq']; onChanged: () => void; lang: Lang }) {
   const [status, setStatus] = useState<Status>(null);
   const categories = [...new Set(items.map((f) => f.category))];
   const nextOrder = items.reduce((m, f) => Math.max(m, f.sortOrder), 0) + 10;
@@ -230,12 +366,12 @@ function FaqEditor({ items, onChanged }: { items: ContentData['faq']; onChanged:
     e.preventDefault();
     const ok = draft.id
       ? await run(() => adminJson(`/admin/content/faq/${draft.id}`, send('PUT', body(draft))), 'Pregunta actualizada.')
-      : await run(() => adminJson('/admin/content/faq', send('POST', body(draft))), 'Pregunta agregada.');
+      : await run(() => adminJson('/admin/content/faq', send('POST', { ...body(draft), locale: lang })), 'Pregunta agregada.');
     if (ok) setDraft(empty);
   }
 
   return (
-    <Panel title="Preguntas frecuentes (sin preguntas, la sección no se muestra)">
+    <Panel title={lang === 'es' ? 'Preguntas frecuentes (sin preguntas, la sección no se muestra)' : `Preguntas frecuentes en ${LANGS.find((l) => l.id === lang)!.label} (sin preguntas, se muestran las del español)`}>
       <p className="mb-4 text-sm text-text-secondary">
         Las preguntas se agrupan por categoría en la web. El orden es numérico (menor primero); cada categoría aparece en
         el orden de su primera pregunta.

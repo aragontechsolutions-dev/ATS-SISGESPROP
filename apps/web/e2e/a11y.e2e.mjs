@@ -114,6 +114,11 @@ try {
     throw e;
   }
   await audit(page, 'panel: Contenidos');
+  await page.getByRole('button', { name: 'Deutsch', exact: true }).click();
+  await page.getByText(/Traducción al Deutsch/).waitFor();
+  await audit(page, 'panel: Contenidos (traducción al alemán)');
+  await page.getByRole('button', { name: 'Español', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Secciones' }).getByRole('button', { name: 'Ajustes generales' }).waitFor();
   for (const [tab, heading] of [['Precios y viáticos', 'Precios y viáticos'], ['Consultas', 'Consultas recibidas'], ['Publicar', 'Publicar'], ['Registro de cambios', 'Registro de cambios']]) {
     await page.getByRole('navigation', { name: 'Secciones del panel' }).getByRole('button', { name: tab }).click();
     await page.getByRole('heading', { level: 1, name: heading }).waitFor();
