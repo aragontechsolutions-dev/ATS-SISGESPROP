@@ -3,7 +3,7 @@ import { api, ApiError, ensureApiAwake } from '../api';
 import { content, PROPERTY_TYPES } from '../content';
 import { Turnstile } from '../components/Turnstile';
 import { ApiWakingNotice } from '../components/ApiWakingNotice';
-import { ui } from '../i18n';
+import { locale, ui } from '../i18n';
 import type { QuoteSelection } from './Quoter';
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? '';
@@ -48,6 +48,7 @@ export function Contact({ selection }: Props) {
         residenceCountry: String(data.get('residenceCountry') ?? '').trim() || undefined,
         propertyLocation: String(data.get('propertyLocation') ?? '').trim() || undefined,
         propertyTypeCode: effectiveType || undefined,
+        locale,
         simulationId,
         message: String(data.get('message') ?? '').trim() || undefined,
         consent: true,

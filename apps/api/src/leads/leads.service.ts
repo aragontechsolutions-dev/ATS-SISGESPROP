@@ -54,6 +54,7 @@ export class LeadsService {
           message: dto.message?.trim() || null,
           residenceCountry: dto.residenceCountry?.trim() || null,
           propertyLocation: dto.propertyLocation?.trim() || null,
+          locale: dto.locale ?? null,
         },
         select: { id: true, createdAt: true },
       });

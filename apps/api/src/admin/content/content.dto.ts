@@ -1,5 +1,13 @@
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsDefined, IsInt, IsString, Length, Matches, Max, Min } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsDefined, IsIn, IsInt, IsOptional, IsString, Length, Matches, Max, Min } from 'class-validator';
+import { LOCALES, type Locale } from './content-schema.ts';
+
+/** Idioma del contenido (?locale=): es (por defecto), en, pt o de. Lista cerrada (ADR-023). */
+export class LocaleQueryDto {
+  @IsOptional()
+  @IsIn(LOCALES)
+  locale?: Locale;
+}
 
 /** El valor se valida con el esquema de la sección (content-schema.ts). */
 export class UpdateSectionDto {
@@ -46,6 +54,11 @@ export class FaqDto {
 
   @IsBoolean()
   visible!: boolean;
+
+  /** Idioma de la pregunta (por defecto, español). Cada idioma tiene su propia lista. */
+  @IsOptional()
+  @IsIn(LOCALES)
+  locale?: Locale;
 }
 
 /** Testimonios: solo reales y con fecha de autorización del autor (plan, sección 4.1). */

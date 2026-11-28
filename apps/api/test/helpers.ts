@@ -135,7 +135,7 @@ export async function createApp(
 export async function resetData(prisma: PrismaService): Promise<void> {
   await prisma.$executeRaw`TRUNCATE consent_record, lead, simulation, publication`;
   // Borradores del panel (los vuelve a cargar cada prueba que los necesite).
-  await prisma.$executeRaw`TRUNCATE content_block, faq, testimonial, calc_profile, travel_tier, travel_config`;
+  await prisma.$executeRaw`TRUNCATE content_block, faq, testimonial, calc_profile, travel_tier, travel_config, service_level_translation`;
   await prisma.$executeRaw`DELETE FROM pricing_param`;
   await prisma.$executeRaw`DELETE FROM media_asset`;
   await prisma.$executeRaw`INSERT INTO pricing_param (id, key, value) VALUES (gen_random_uuid(), 'TERRITORY_TOLERANCE_KM', 2)`;

@@ -118,6 +118,8 @@ export interface LeadInput {
   phone?: string;
   residenceCountry?: string;
   propertyLocation?: string;
+  /** Idioma de la página (para responder en ese idioma). */
+  locale?: 'es' | 'en' | 'pt' | 'de';
   propertyTypeCode?: string;
   simulationId?: string;
   message?: string;

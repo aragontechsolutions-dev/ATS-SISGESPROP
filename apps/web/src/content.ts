@@ -14,7 +14,7 @@
  */
 
 import type { ImageKey, MediaRef } from './images';
-import { DEFAULT_LOCALE, setLocale, type Locale } from './i18n';
+import { DEFAULT_LOCALE, setLocale, UI, type Locale } from './i18n';
 
 export interface PropertyTypeOption {
   code: string;
@@ -519,6 +519,17 @@ interface PublishedContent {
   propertyTypes: Array<{ code: string; name: string }>;
   /** Publicaciones anteriores a la Etapa D4 no traen imágenes subidas. */
   media?: Record<string, MediaRef>;
+  /**
+   * Inglés, portugués y alemán (Etapa L2, ADR-023), ya completos: la API rellena con el español lo
+   * que falta. Publicaciones anteriores no los traen: entonces se usa el español.
+   */
+  translations?: Partial<Record<Exclude<Locale, 'es'>, LocalizedPublished>>;
+}
+
+interface LocalizedPublished {
+  sections: PublishedContent['sections'];
+  services: PublishedContent['services'];
+  faq: PublishedContent['faq'];
 }
 
 const generated = import.meta.glob<{ content: PublishedContent }>('./generated/published-content.json', {
@@ -527,8 +538,10 @@ const generated = import.meta.glob<{ content: PublishedContent }>('./generated/p
 });
 const published = Object.values(generated)[0]?.content;
 
-function fromPublished(p: PublishedContent): SiteContent {
-  const s = p.sections;
+function fromPublished(p: PublishedContent, l: Locale): SiteContent {
+  // Idioma pedido si la publicación lo trae; si no, español (respaldo).
+  const view: LocalizedPublished = (l !== 'es' && p.translations?.[l]) || p;
+  const s = view.sections;
   return {
     provisional: s.settings.provisional,
     showQuoter: s.settings.showQuoter === true,
@@ -543,7 +556,7 @@ function fromPublished(p: PublishedContent): SiteContent {
     hero: { ...FALLBACK_CONTENT.hero, ...s.hero },
     services: {
       ...s.services,
-      levels: p.services
+      levels: view.services
         .filter((l): l is typeof l & { level: 1 | 2 | 3 } => l.level >= 1 && l.level <= 3)
         .map((l) => ({ level: l.level, name: l.name, description: l.description, items: l.items })),
     },
@@ -555,17 +568,14 @@ function fromPublished(p: PublishedContent): SiteContent {
     quoter: s.quoter,
     contact: s.contact,
     footer: s.footer,
-    faq: p.faq.map((f) => ({ category: f.category ?? 'Preguntas frecuentes', question: f.question, answer: f.answer })),
+    faq: view.faq.map((f) => ({ category: f.category ?? 'Preguntas frecuentes', question: f.question, answer: f.answer })),
     testimonials: p.testimonials,
   };
 }
 
-/**
- * Contenido en el idioma pedido. En L1 todos los idiomas usan el español; en L2 se suman las
- * traducciones del panel (con el español como respaldo de lo que falte).
- */
-function buildContent(_l: Locale): SiteContent {
-  return published ? fromPublished(published) : FALLBACK_CONTENT;
+/** Contenido en el idioma pedido: las traducciones publicadas desde el panel (o el español). */
+function buildContent(l: Locale): SiteContent {
+  return published ? fromPublished(published, l) : FALLBACK_CONTENT;
 }
 
 /** Enlaces del menú: sin "Cotizador" mientras el cotizador esté oculto. */
@@ -574,11 +584,11 @@ function navFor(c: SiteContent) {
 }
 
 /** Nombres publicados de los tipos de propiedad (el segmento del formulario es fijo por código). */
-function propertyTypesFor(_l: Locale): PropertyTypeOption[] {
-  return BASE_PROPERTY_TYPES.map((t) => ({
-    ...t,
-    name: published?.propertyTypes.find((p) => p.code === t.code)?.name ?? t.name,
-  }));
+function propertyTypesFor(l: Locale): PropertyTypeOption[] {
+  return BASE_PROPERTY_TYPES.map((t) => {
+    const es = published?.propertyTypes.find((p) => p.code === t.code)?.name ?? t.name;
+    return { ...t, name: l === 'es' ? es : (UI[l].propertyTypeNames[t.code] ?? es) };
+  });
 }
 
 /*

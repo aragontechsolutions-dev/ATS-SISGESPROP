@@ -1,4 +1,4 @@
-import { Equals, IsEmail, IsOptional, IsString, IsUUID, Length, Matches, MaxLength } from 'class-validator';
+import { Equals, IsEmail, IsIn, IsOptional, IsString, IsUUID, Length, Matches, MaxLength } from 'class-validator';
 
 /** Formulario de diagnóstico (Ley 18.331: datos mínimos y consentimiento expreso). */
 export class CreateLeadDto {
@@ -41,6 +41,11 @@ export class CreateLeadDto {
   @Length(2, 120)
   @Matches(/^[^\u0000-\u001F\u007F<>]+$/, { message: 'Ubicación inválida' })
   propertyLocation?: string;
+
+  /** Idioma de la página desde la que se envió (para responder en ese idioma). Lista cerrada. */
+  @IsOptional()
+  @IsIn(['es', 'en', 'pt', 'de'])
+  locale?: 'es' | 'en' | 'pt' | 'de';
 
   @Equals(true, { message: 'Se requiere el consentimiento' })
   consent!: true;

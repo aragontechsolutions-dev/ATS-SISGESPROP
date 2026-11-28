@@ -126,6 +126,8 @@ export interface UiStrings {
   waking: string;
   whatsapp: { label: string; newTab: string };
   imageAlt: Record<ImageKey, string>;
+  /** Nombres de los tipos de propiedad (datos fijos, no se editan en el panel). Español: el publicado. */
+  propertyTypeNames: Partial<Record<string, string>>;
 }
 
 const es: UiStrings = {
@@ -223,6 +225,7 @@ const es: UiStrings = {
   },
   waking: 'Conectando con el servidor… la primera vez puede tardar hasta un minuto.',
   whatsapp: { label: 'Escríbenos por WhatsApp', newTab: ' (se abre en otra pestaña)' },
+  propertyTypeNames: {},
   imageAlt: {
     'casa-piscina-jardin': 'Casa contemporánea con piscina y jardín',
     'casa-colinas': 'Casa entre colinas y rocas, con piscina',
@@ -338,6 +341,13 @@ const en: UiStrings = {
   },
   waking: 'Connecting to the server… the first time it may take up to a minute.',
   whatsapp: { label: 'Message us on WhatsApp', newTab: ' (opens in a new tab)' },
+  propertyTypeNames: {
+    APTO_TORRE: 'Apartment in a tower block',
+    CASA_150_300: 'House 150–300 m² with pool',
+    CASA_PREMIUM: 'Premium house 400–700 m²',
+    MANSION_CHACRA: 'Mansion or farm estate with staff',
+    CHACRA_PRODUCTIVA: 'Working farm or multiple plots',
+  },
   imageAlt: {
     'casa-piscina-jardin': 'Contemporary house with pool and garden',
     'casa-colinas': 'House among hills and rocks, with a pool',
@@ -453,6 +463,13 @@ const pt: UiStrings = {
   },
   waking: 'Conectando ao servidor… na primeira vez pode levar até um minuto.',
   whatsapp: { label: 'Fale conosco pelo WhatsApp', newTab: ' (abre em outra aba)' },
+  propertyTypeNames: {
+    APTO_TORRE: 'Apartamento em edifício',
+    CASA_150_300: 'Casa de 150–300 m² com piscina',
+    CASA_PREMIUM: 'Casa premium de 400–700 m²',
+    MANSION_CHACRA: 'Mansão ou chácara com funcionários',
+    CHACRA_PRODUCTIVA: 'Chácara produtiva ou vários lotes',
+  },
   imageAlt: {
     'casa-piscina-jardin': 'Casa contemporânea com piscina e jardim',
     'casa-colinas': 'Casa entre colinas e rochas, com piscina',
@@ -568,6 +585,13 @@ const de: UiStrings = {
   },
   waking: 'Verbindung zum Server wird hergestellt… beim ersten Mal kann es bis zu einer Minute dauern.',
   whatsapp: { label: 'Schreiben Sie uns auf WhatsApp', newTab: ' (öffnet in einem neuen Tab)' },
+  propertyTypeNames: {
+    APTO_TORRE: 'Wohnung in einem Hochhaus',
+    CASA_150_300: 'Haus 150–300 m² mit Pool',
+    CASA_PREMIUM: 'Premium-Haus 400–700 m²',
+    MANSION_CHACRA: 'Villa oder Landgut mit Personal',
+    CHACRA_PRODUCTIVA: 'Landwirtschaftsbetrieb oder mehrere Grundstücke',
+  },
   imageAlt: {
     'casa-piscina-jardin': 'Modernes Haus mit Pool und Garten',
     'casa-colinas': 'Haus zwischen Hügeln und Felsen, mit Pool',
