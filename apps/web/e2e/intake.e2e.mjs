@@ -32,11 +32,35 @@ async function audit(page, name) {
   assert.deepEqual(v, [], `${name}: violaciones de accesibilidad`);
 }
 
+/**
+ * "Revisar antes de enviar" → resumen. Si el resumen no aparece (falló una vez en el CI con la
+ * máquina muy cargada, 28/11/2026, sin poder reproducirlo):
+ * - con errores de validación en pantalla: FALLA mostrándolos (sería un error real del formulario);
+ * - sin errores y con el botón todavía ahí: el clic se perdió → reintenta UNA vez y lo deja anotado.
+ */
+async function goToSummary(page) {
+  const summary = page.getByTestId('intake-summary');
+  const button = page.getByRole('button', { name: 'Revisar antes de enviar' });
+  await button.click();
+  if (await summary.waitFor({ timeout: 10_000 }).then(() => true, () => false)) return;
+  const state = await page.evaluate(() => ({
+    heading: document.querySelector('#intake-step-title')?.textContent ?? null,
+    errors: [...document.querySelectorAll('.text-error')].map((e) => e.textContent?.trim()).filter(Boolean),
+    privacy: (document.querySelector('[data-q="privacyAccepted"] input') ?? {}).checked ?? null,
+  }));
+  if (state.errors.length) throw new Error(`el resumen no aparece; errores en pantalla: ${JSON.stringify(state)}`);
+  if (!(await button.isVisible())) throw new Error(`el resumen no aparece y el botón ya no está: ${JSON.stringify(state)}`);
+  results.push(`  ↻ reintento del clic en "Revisar antes de enviar" (sin errores en pantalla): ${JSON.stringify(state)}`);
+  await button.click();
+  await summary.waitFor({ timeout: 10_000 });
+}
+
 const browser = await chromium.launch();
 try {
   for (const [label, viewport] of [['escritorio', { width: 1366, height: 900 }], ['móvil', { width: 390, height: 844 }]]) {
     // bypassCSP: solo para inyectar axe. La CSP real se comprueba aparte.
-    const ctx = await browser.newContext({ viewport, bypassCSP: true });
+    // reducedMotion: sin desplazamiento animado entre etapas (el formulario respeta esa preferencia).
+    const ctx = await browser.newContext({ viewport, bypassCSP: true, reducedMotion: 'reduce' });
     const page = await ctx.newPage();
     const external = [];
     const consoleErrors = [];
@@ -135,7 +159,7 @@ try {
       await page.getByLabel(/He leído y acepto/).check();
       await audit(page, 'etapa 4');
       await shot('4-contacto');
-      await page.getByRole('button', { name: 'Revisar antes de enviar' }).click();
+      await goToSummary(page);
     });
 
     await step(`[${label}] resumen: muestra las respuestas, permite editar y volver; sin precios`, async () => {

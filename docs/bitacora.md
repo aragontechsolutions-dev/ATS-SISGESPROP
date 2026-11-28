@@ -728,4 +728,11 @@ Verificado también que al encender el interruptor todo vuelve.
   re-resolver el lockfile; verificado con `npm ci` limpio, los comandos de Prisma, la API (137/137) y
   las 5 suites e2e (84). Lección: después de un override, confirmar que el paquete existe, no solo
   que la auditoría pasa.
+- **CI del PR #14:** la suite de la maqueta del formulario falló una vez, en escritorio y móvil: tras
+  la etapa 4, el resumen no apareció. La otra ejecución del mismo código pasó, y no se pudo
+  reproducir, ni siquiera con el procesador 6 veces más lento. **Causa no confirmada.**
+  - La prueba ahora registra qué había en pantalla si el resumen no aparece. Con errores de
+    validación, falla mostrándolos. Sin errores, reintenta el clic una vez y lo anota.
+  - El formulario respeta "reducir movimiento" del sistema (sin desplazamiento animado entre etapas;
+    mejora de accesibilidad), y las pruebas corren con esa preferencia.
 
