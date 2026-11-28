@@ -121,7 +121,9 @@ curl localhost:3000/health
 
 | Método y ruta | Descripción |
 |---|---|
-| `GET /admin/content` | Borrador: secciones, secciones faltantes, niveles, FAQ, testimonios, tipos |
+| `GET /admin/content?locale=` | Borrador de un idioma (`es` por defecto; `en`, `pt`, `de`): en español, secciones, faltantes, niveles, FAQ, testimonios y tipos; en otro idioma, lo traducido, lo que falta y el español como referencia (ADR-023) |
+| `PUT /admin/content/sections/:section?locale=` | Guarda una sección en un idioma. Ajustes y marca solo en español; lo compartido (imágenes, menú, contacto) se toma del español |
+| `PUT /admin/content/service-levels/:level?locale=` | Nivel de servicio en un idioma (tabla `service_level_translation` fuera del español) |
 | `PUT /admin/content/sections/:section` | Guarda una sección `{ value }`, validada con `content-schema.ts` |
 | `PUT /admin/content/service-levels/:level` | Nombre, descripción e ítems de un nivel |
 | `POST/PUT/DELETE /admin/content/faq[/:id]` | Preguntas frecuentes |
@@ -386,3 +388,15 @@ configuración del repositorio: el pull request abierto se vuelve a crear en el 
 - Actualizar en el `README.md` la nota de "Repositorio de trabajo".
 - Decidir qué hacer con el repositorio de Aragon Tech Solutions (archivarlo o mantenerlo como copia)
   según el acuerdo de propiedad del código (pregunta M-3 de la investigación).
+
+## Idiomas de la landing (ADR-023)
+
+- Rutas: `/` (es), `/en/`, `/pt/`, `/de/`; cada una prerenderizada por `scripts/prerender.mjs` con
+  `lang`, `canonical`, `hreflang` y sitemap con alternativas.
+- Textos fijos: `apps/web/src/i18n.ts` (`UI[locale]`). El idioma se fija una vez antes de renderizar
+  (`setSiteLocale` en `content.ts`; `entry-client` según la ruta, `entry-server` por idioma).
+- Textos editables: `content_block.locale`, `faq.locale`, `service_level_translation`. La publicación
+  incluye `content.translations.{en,pt,de}` ya completos (español como respaldo).
+- Borrador de traducciones: `apps/api/prisma/i18n/{es,en,pt,de}.json`; regenerar el seed con
+  `python3 apps/api/prisma/i18n/generate-seed.py`.
+

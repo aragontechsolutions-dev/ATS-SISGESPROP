@@ -693,3 +693,39 @@ web → G4 panel (8 estados) → G5 retiro del cotizador, seguridad, documentaci
 **Pruebas:** API 122/122. e2e en limpio: landing 15, panel 20, accesibilidad 22 y formulario 15.
 Verificado también que al encender el interruptor todo vuelve.
 
+## 2026-11-28 – Landing en 4 idiomas (Etapas L1 a L5)
+
+[ADR-023](adr/ADR-023-landing-multilenguaje.md). Etapas:
+
+1. **L1:** rutas `/en/`, `/pt/` y `/de/` prerenderizadas; textos fijos en 4 idiomas (`i18n.ts`);
+   selector; `hreflang`, `canonical` y sitemap.
+2. **L2:** idioma en la base (migración aditiva y tabla con RLS), en la API (`?locale=`, lista
+   cerrada), en la publicación (español como respaldo y avisos) y en la consulta.
+3. **L3:** pestañas de idioma en el panel, con referencia en español y sin campos compartidos.
+4. **L4:** borrador de traducciones en `prisma/i18n/`, con un generador del seed que solo traduce lo
+   que sigue siendo el texto original.
+5. **L5:** suite e2e de idiomas en el CI, que recompila con lo publicado; documentación.
+
+**Problemas encontrados y corregidos:**
+- **Selector de idioma:** mostraba "ES" con nombre accesible "Idioma: Español" (WCAG 2.5.3).
+- **Ayudas del panel:** no estaban asociadas a su campo (`aria-describedby`); afectaba a todo el
+  panel.
+- **Traducciones:** descartaban en silencio los campos desconocidos; ahora se rechazan, como en
+  español.
+- **Seed:** `ON CONFLICT (section, key)` habría fallado con la clave nueva, y sus actualizaciones
+  condicionales podían tocar traducciones; ahora solo tocan el español.
+- **Helper de pruebas:** habría mezclado las líneas de traducción del seed con el español.
+- **Script de contenido de F1:** había quedado solo en la carpeta temporal; el de las traducciones
+  quedó en el repositorio.
+
+**Pruebas:**
+- API 137/137.
+- e2e en limpio: landing 15, panel 21, accesibilidad 23, formulario 15 e idiomas 10.
+- Seed probado en una instalación nueva y en una base tipo producción.
+- **Auditoría (28/11/2026):** apareció una vulnerabilidad alta nueva en `effect` (dependencia de la CLI
+  de Prisma) que habría hecho fallar el CI. Se forzó `effect@3.22.4` con `overrides`. Trampa
+  encontrada: npm dejó el paquete **sin instalar** (la auditoría daba 0 porque no había nada) hasta
+  re-resolver el lockfile; verificado con `npm ci` limpio, los comandos de Prisma, la API (137/137) y
+  las 5 suites e2e (84). Lección: después de un override, confirmar que el paquete existe, no solo
+  que la auditoría pasa.
+

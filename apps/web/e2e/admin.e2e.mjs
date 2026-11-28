@@ -94,10 +94,11 @@ try {
     assert.equal(await nav.getByRole('button', { name: 'Ajustes generales' }).count(), 0, 'los ajustes no se traducen');
     assert.equal(await nav.getByRole('button', { name: 'Marca' }).count(), 0, 'la marca no se traduce');
     await nav.getByRole('button', { name: /Portada \(hero\)/ }).click();
-    await page.getByText('Todavía no hay traducción: se precargó el texto en español para que lo reemplaces.').waitFor();
+    // El seed ya cargó el BORRADOR en inglés (prisma/i18n): el campo viene traducido.
+    const title = page.getByLabel('Titular');
+    assert.equal(await title.inputValue(), 'Comprehensive property management and asset care in Uruguay');
     // Lo compartido no se edita por idioma.
     assert.equal(await page.getByLabel('Imagen de fondo').count(), 0, 'la imagen no se edita al traducir');
-    const title = page.getByLabel('Titular');
     const ref = await page.locator(`#${await title.getAttribute('aria-describedby')}`).innerText();
     assert.match(ref, /^Español: /);
     await title.fill('Comprehensive property management in Uruguay');
@@ -281,7 +282,8 @@ try {
     assert.equal(content.content.sections.hero.cta, 'Solicitar diagnóstico gratuito');
     // Idiomas: la traducción de la portada llega a la publicación; lo demás, en español.
     assert.equal(content.content.translations.en.sections.hero.title, 'Comprehensive property management in Uruguay');
-    assert.equal(content.content.translations.en.sections.hero.cta, 'Solicitar diagnóstico gratuito', 'sin traducir: el texto del español');
+    assert.equal(content.content.translations.en.sections.hero.cta, 'Request a proposal', 'borrador del seed');
+    assert.equal(content.content.translations.de.sections.seo.title, 'Immobilienverwaltung und -betreuung in Uruguay');
     // La publicación lleva la imagen subida con su texto alternativo y su carpeta pública.
     assert.equal(content.content.sections.hero.image, `media:${uploadedId}`);
     assert.equal(content.content.media[uploadedId].alt, 'Casa de prueba frente al mar');

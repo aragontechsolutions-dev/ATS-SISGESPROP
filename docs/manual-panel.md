@@ -110,6 +110,31 @@ fecha de esa autorización. Sin testimonios visibles, la sección no aparece.
 Si un dato no es válido (por ejemplo, un texto demasiado largo o un enlace que no empieza con
 `https://`), el panel muestra un mensaje explicando qué corregir.
 
+### 3.0 Idiomas de la web (español, inglés, portugués y alemán)
+
+La web tiene una versión por idioma: **privatgp.com** (español), **/en/**, **/pt/** y **/de/**. El
+visitante elige el idioma con el selector del encabezado (ícono de globo).
+
+En *Contenidos* hay cuatro pestañas: **Español · English · Português · Deutsch**.
+- **Español** es el original: ahí se editan todos los textos, las imágenes, el menú, el contacto
+  (teléfono, WhatsApp, correo), los ajustes y la marca.
+- En los **otros idiomas** solo se traducen los textos. Cada campo muestra debajo el texto en español
+  como referencia. Las imágenes, el teléfono, el WhatsApp y el correo **son los del español** (si
+  cambia una imagen en español, cambia en todos los idiomas).
+- Las listas (servicios complementarios, puntos de transparencia…) tienen los mismos ítems que en
+  español: se traducen sus textos. Para agregar o quitar un ítem, hágalo en español.
+- **Lo que no se traduzca se muestra en español** en esa versión. El panel marca esas secciones como
+  "(sin traducir)" y, al **Publicar**, avisa qué falta en cada idioma.
+- **Preguntas frecuentes** y **niveles de servicio**: cada idioma tiene los suyos (en la misma pestaña).
+  Si un idioma no tiene preguntas, se muestran las del español. Los testimonios se cargan solo en
+  español.
+- Las traducciones iniciales al inglés, portugués y alemán son un **borrador**: deben revisarlas el
+  cliente o una persona nativa **antes de quitar "Contenido provisorio"**.
+- Si cambia un texto en español, **actualice también su traducción** en cada idioma: la web no lo
+  hace sola.
+- Las consultas indican en qué **idioma** llegaron (columna *Idioma* del CSV), para responder en ese
+  idioma.
+
 ### 3.1 Pestaña "Imágenes"
 
 Para usar fotos propias en la web:
