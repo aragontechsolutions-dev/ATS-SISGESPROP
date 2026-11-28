@@ -1,7 +1,7 @@
 // Prerender (SSG): genera dist/client/index.html con el HTML de la landing ya renderizado,
 // los metadatos SEO, datos estructurados y el sitemap. La web se sirve como archivos
 // estáticos desde la red de Vercel y no depende de que la API esté despierta.
-import { readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -32,7 +32,7 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
 ].join('; ');
-const { render, content } = await import(serverEntry);
+const { render, LOCALES, LOCALE_INFO } = await import(serverEntry);
 
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -40,46 +40,70 @@ const escapeHtml = (s) =>
 // JSON dentro de <script>: se escapa "<" para que ningún texto pueda cerrar la etiqueta.
 const safeJson = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c');
 
-const { seo, brand } = content;
-const title = `${seo.title} | ${brand.name}`;
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  name: brand.name,
-  description: seo.description,
-  areaServed: { '@type': 'Country', name: 'Uruguay' },
-  ...(siteUrl ? { url: `${siteUrl}/` } : {}),
-  ...(content.contact.email ? { email: content.contact.email } : {}),
-  ...(content.contact.phone ? { telephone: content.contact.phone } : {}),
-};
-
-const head = [
-  `<meta http-equiv="Content-Security-Policy" content="${escapeHtml(csp)}" />`,
-  `<title>${escapeHtml(title)}</title>`,
-  `<meta name="description" content="${escapeHtml(seo.description)}" />`,
-  content.provisional ? '<meta name="robots" content="noindex, nofollow" />' : '',
-  siteUrl ? `<link rel="canonical" href="${escapeHtml(siteUrl)}/" />` : '',
-  `<meta property="og:type" content="website" />`,
-  `<meta property="og:locale" content="es_UY" />`,
-  `<meta property="og:title" content="${escapeHtml(title)}" />`,
-  `<meta property="og:description" content="${escapeHtml(seo.description)}" />`,
-  siteUrl ? `<meta property="og:url" content="${escapeHtml(siteUrl)}/" />` : '',
-  `<script type="application/ld+json">${safeJson(structuredData)}</script>`,
-]
-  .filter(Boolean)
-  .join('\n    ');
-
 const template = await readFile(path.join(clientDir, 'index.html'), 'utf8');
-if (!template.includes('<!--app-html-->') || !template.includes('<!--app-head-->')) {
+if (!template.includes('<!--app-html-->') || !template.includes('<!--app-head-->') || !template.includes('<html lang="es">')) {
   throw new Error('La plantilla index.html no tiene los marcadores de prerender');
 }
-const html = template.replace('<!--app-head-->', head).replace('<!--app-html-->', render());
-await writeFile(path.join(clientDir, 'index.html'), html);
+
+// Una página por idioma (ADR-023): / (español), /en/, /pt/, /de/. Todas enlazadas entre sí con
+// hreflang (y x-default = español) para que los buscadores muestren la versión de cada visitante.
+const url = (l) => `${siteUrl}${LOCALE_INFO[l].path}`;
+const alternates = siteUrl
+  ? [
+      ...LOCALES.map((l) => `<link rel="alternate" hreflang="${LOCALE_INFO[l].htmlLang}" href="${escapeHtml(url(l))}" />`),
+      `<link rel="alternate" hreflang="x-default" href="${escapeHtml(url('es'))}" />`,
+    ]
+  : [];
+
+let provisional = true;
+for (const l of LOCALES) {
+  const { html: appHtml, content, info } = render(l);
+  provisional = content.provisional;
+  const { seo, brand } = content;
+  const title = `${seo.title} | ${brand.name}`;
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    name: brand.name,
+    description: seo.description,
+    inLanguage: info.htmlLang,
+    areaServed: { '@type': 'Country', name: 'Uruguay' },
+    ...(siteUrl ? { url: url(l) } : {}),
+    ...(content.contact.email ? { email: content.contact.email } : {}),
+    ...(content.contact.phone ? { telephone: content.contact.phone } : {}),
+  };
+  const head = [
+    `<meta http-equiv="Content-Security-Policy" content="${escapeHtml(csp)}" />`,
+    `<title>${escapeHtml(title)}</title>`,
+    `<meta name="description" content="${escapeHtml(seo.description)}" />`,
+    content.provisional ? '<meta name="robots" content="noindex, nofollow" />' : '',
+    siteUrl ? `<link rel="canonical" href="${escapeHtml(url(l))}" />` : '',
+    ...alternates,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:locale" content="${info.ogLocale}" />`,
+    ...LOCALES.filter((o) => o !== l).map((o) => `<meta property="og:locale:alternate" content="${LOCALE_INFO[o].ogLocale}" />`),
+    `<meta property="og:title" content="${escapeHtml(title)}" />`,
+    `<meta property="og:description" content="${escapeHtml(seo.description)}" />`,
+    siteUrl ? `<meta property="og:url" content="${escapeHtml(url(l))}" />` : '',
+    `<script type="application/ld+json">${safeJson(structuredData)}</script>`,
+  ]
+    .filter(Boolean)
+    .join('\n    ');
+  const page = template
+    .replace('<html lang="es">', `<html lang="${info.htmlLang}">`)
+    .replace('<!--app-head-->', head)
+    .replace('<!--app-html-->', appHtml);
+  const dir = l === 'es' ? clientDir : path.join(clientDir, l);
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, 'index.html'), page);
+}
 
 if (siteUrl) {
+  // Sitemap con las versiones de cada idioma enlazadas (xhtml:link), como recomienda Google.
+  const links = LOCALES.map((o) => `    <xhtml:link rel="alternate" hreflang="${LOCALE_INFO[o].htmlLang}" href="${escapeHtml(url(o))}" />`).join('\n');
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${escapeHtml(siteUrl)}/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${LOCALES.map((l) => `  <url>\n    <loc>${escapeHtml(url(l))}</loc>\n${links}\n  </url>`).join('\n')}
 </urlset>
 `;
   await writeFile(path.join(clientDir, 'sitemap.xml'), sitemap);
@@ -131,4 +155,4 @@ await writeFile(previewPath, previewHtml.replace('<!--app-head-->', `<meta http-
 
 // El bundle de servidor solo sirve para el build: no se publica.
 await rm(path.join(root, 'dist/server'), { recursive: true, force: true });
-console.log(`Prerender OK: ${path.relative(root, path.join(clientDir, 'index.html'))}${siteUrl ? ' + sitemap.xml' : ' (sin VITE_SITE_URL: sin sitemap ni canonical)'}`);
+console.log(`Prerender OK: ${LOCALES.map((l) => LOCALE_INFO[l].path).join(' ')}${siteUrl ? ' + sitemap.xml' : ' (sin VITE_SITE_URL: sin sitemap ni canonical)'}${provisional ? ' (noindex: contenido provisorio)' : ''}`);

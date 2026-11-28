@@ -67,6 +67,7 @@ export class AdminLeadsController {
         propertyType: l.propertyType?.name ?? null,
         residenceCountry: l.residenceCountry,
         propertyLocation: l.propertyLocation,
+        locale: l.locale,
         message: l.message,
         status: l.status,
         simulation: l.simulation
@@ -109,7 +110,7 @@ export class AdminLeadsController {
       audit(tx, admin.id, 'EXPORT_CSV', 'lead', q.status ?? 'TODAS', null, { rows: rows.length }),
     );
     return toCsv(
-      ['Fecha', 'Nombre', 'Email', 'Teléfono', 'Tipo de propiedad', 'País de residencia', 'Ubicación del inmueble', 'Estado', 'Mensaje', 'Nivel', 'Abono baja USD', 'Abono alta USD', 'Anual USD', 'Distancia km', 'Política aceptada'],
+      ['Fecha', 'Nombre', 'Email', 'Teléfono', 'Tipo de propiedad', 'País de residencia', 'Ubicación del inmueble', 'Idioma', 'Estado', 'Mensaje', 'Nivel', 'Abono baja USD', 'Abono alta USD', 'Anual USD', 'Distancia km', 'Política aceptada'],
       rows.map((l) => [
         l.createdAt.toISOString(),
         l.name,
@@ -118,6 +119,7 @@ export class AdminLeadsController {
         l.propertyType?.name,
         l.residenceCountry,
         l.propertyLocation,
+        l.locale,
         l.status,
         l.message,
         l.simulation?.serviceLevel,

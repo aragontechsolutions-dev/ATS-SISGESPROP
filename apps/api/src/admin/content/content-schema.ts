@@ -81,6 +81,8 @@ export const CONTENT_SECTIONS = {
     provisional: { kind: 'boolean' },
     clientAccess: { kind: 'enum', values: ['oculto', 'proximamente'] },
     privacyPolicyVersion: { kind: 'string', max: 40, min: 1 },
+    /** Cotizador visible en la web y API del cotizador activa. Por defecto, oculto (28/11/2026). */
+    showQuoter: { kind: 'boolean' },
   },
   brand: { name: s(60) },
   seo: { title: s(70), description: s(170) },
@@ -234,4 +236,76 @@ export function validateSection(
   const errors: string[] = [];
   const out = validateObject(section, CONTENT_SECTIONS[section] as Record<string, Field>, value, errors);
   return errors.length ? { ok: false, errors } : { ok: true, value: out };
+}
+
+// ---------------------------------------------------------------------------
+// Idiomas (Etapa L2, 28/11/2026, ADR-023)
+// ---------------------------------------------------------------------------
+
+export const LOCALES = ['es', 'en', 'pt', 'de'] as const;
+export type Locale = (typeof LOCALES)[number];
+/** Idiomas que se traducen desde el español (el original y el respaldo). */
+export const TRANSLATION_LOCALES = ['en', 'pt', 'de'] as const;
+export type TranslationLocale = (typeof TRANSLATION_LOCALES)[number];
+
+export function isTranslationLocale(v: unknown): v is TranslationLocale {
+  return typeof v === 'string' && (TRANSLATION_LOCALES as readonly string[]).includes(v);
+}
+
+/** Secciones iguales en todos los idiomas: no se traducen. */
+export const SHARED_SECTIONS: readonly ContentSection[] = ['settings', 'brand'];
+/** Secciones que se traducen. */
+export const LOCALIZED_SECTIONS = (Object.keys(CONTENT_SECTIONS) as ContentSection[]).filter((s) => !SHARED_SECTIONS.includes(s));
+
+/** Campos de texto que igual son comunes a todos los idiomas (datos, no frases). */
+const SHARED_TEXT_FIELDS: Partial<Record<ContentSection, readonly string[]>> = { contact: ['phone', 'whatsapp'] };
+
+/** Imágenes, destinos del menú, interruptores y correos: siempre los del español. */
+function isSharedKind(f: Field): boolean {
+  return f.kind === 'image' || f.kind === 'enum' || f.kind === 'boolean' || f.kind === 'email';
+}
+
+function mergeObject(fields: Record<string, Field>, es: Record<string, unknown>, tr: Record<string, unknown>, sharedText: readonly string[]) {
+  const out: Record<string, unknown> = {};
+  for (const [key, field] of Object.entries(fields)) {
+    if (isSharedKind(field) || sharedText.includes(key)) {
+      out[key] = es[key];
+    } else if (field.kind === 'url') {
+      // Un enlace propio del idioma (p. ej. su política de privacidad) o, si no hay, el del español.
+      out[key] = tr[key] ?? es[key];
+    } else if (field.kind === 'objectArray') {
+      const esItems = Array.isArray(es[key]) ? (es[key] as Array<Record<string, unknown>>) : [];
+      const trItems = Array.isArray(tr[key]) ? (tr[key] as Array<Record<string, unknown>>) : esItems;
+      // Cada ítem traducido toma los campos compartidos (p. ej. la imagen) del ítem español en la
+      // misma posición; si el español tiene menos ítems, conserva los propios.
+      out[key] = trItems.map((item, i) => mergeObject(field.fields, esItems[i] ?? item, item ?? {}, []));
+    } else {
+      out[key] = key in tr ? tr[key] : es[key];
+    }
+  }
+  return out;
+}
+
+/**
+ * Traducción de una sección con los campos compartidos tomados del español. Se aplica al guardar la
+ * traducción (lo compartido no se edita por idioma) y al publicar (si en español se cambió una
+ * imagen después de traducir, la traducción usa la nueva).
+ */
+export function mergeTranslation(section: ContentSection, es: Record<string, unknown>, tr: Record<string, unknown>): Record<string, unknown> {
+  return mergeObject(CONTENT_SECTIONS[section] as Record<string, Field>, es, tr, SHARED_TEXT_FIELDS[section] ?? []);
+}
+
+/** Campos que no existen en el esquema de la sección (se rechazan, como en español). */
+export function unknownFields(section: ContentSection, value: unknown): string[] {
+  const out: string[] = [];
+  const walk = (path: string, fields: Record<string, Field>, v: unknown) => {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return;
+    for (const [key, item] of Object.entries(v)) {
+      const f = fields[key];
+      if (!f) out.push(`${path}.${key}: campo no permitido`);
+      else if (f.kind === 'objectArray' && Array.isArray(item)) item.forEach((x, i) => walk(`${path}.${key}[${i}]`, f.fields, x));
+    }
+  };
+  walk(section, CONTENT_SECTIONS[section] as Record<string, Field>, value);
+  return out;
 }

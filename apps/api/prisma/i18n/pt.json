@@ -1,0 +1,166 @@
+{
+  "_note": "BORRADOR de traducción al portugués de Brasil (28/11/2026) para revisión del cliente o de una persona nativa. Fuente: es.json. Regenerar el seed: python3 apps/api/prisma/i18n/generate-seed.py",
+  "sections": {
+    "seo": {
+      "title": "Gestão e administração de imóveis no Uruguai",
+      "description": "Administramos, supervisionamos e conservamos imóveis em Maldonado, Punta del Este e regiões selecionadas do Uruguai. Gestão documentada, onde quer que você esteja."
+    },
+    "nav": {
+      "items": [
+        { "label": "Serviços", "href": "#servicios" },
+        { "label": "Diário", "href": "#bitacora" },
+        { "label": "Como trabalhamos", "href": "#transparencia" },
+        { "label": "Cobertura", "href": "#cobertura" },
+        { "label": "Simulador", "href": "#cotizador" },
+        { "label": "Perguntas", "href": "#preguntas" },
+        { "label": "Contato", "href": "#contacto" }
+      ]
+    },
+    "hero": {
+      "title": "Gestão completa e conservação patrimonial de imóveis no Uruguai",
+      "subtitle": "Administramos, supervisionamos e conservamos imóveis para que seus proprietários tenham tranquilidade, controle e respaldo, onde quer que estejam.",
+      "complement": "Cuidamos da administração, da manutenção e da supervisão do seu imóvel. Coordenamos profissionais, controlamos gastos e documentamos cada ação para que você tenha informação clara e tranquilidade o tempo todo.",
+      "cta": "Solicitar uma proposta",
+      "secondaryCta": "Calcular minha mensalidade",
+      "slogan": "Seu imóvel, nosso compromisso.",
+      "badges": ["Gestão profissional e documentada", "Para proprietários no Uruguai e no exterior"],
+      "image": "casa-frente-mar"
+    },
+    "services": {
+      "eyebrow": "Serviços",
+      "title": "Três níveis de contratação, de acordo com o que o seu imóvel precisa",
+      "intro": "Níveis simples e comparáveis, que se complementam com serviços adicionais. Cada proposta é adaptada às necessidades do seu imóvel."
+    },
+    "transparency": {
+      "eyebrow": "Como trabalhamos",
+      "title": "Transparência operacional",
+      "items": [
+        { "title": "Contas claras", "text": "Os recursos do seu imóvel são administrados separadamente dos nossos honorários, com registro e prestação de contas de cada movimentação." },
+        { "title": "Limites de gastos", "text": "Definimos com você, por escrito, o valor que podemos gastar sem consulta prévia. Acima desse limite, sempre pedimos sua aprovação. Diante de uma urgência que coloque em risco pessoas ou o patrimônio, agimos para conter o dano e informamos você o quanto antes." },
+        { "title": "Relatórios periódicos", "text": "Você recebe relatórios com fotos, gastos e comprovantes, com a frequência combinada no seu contrato." },
+        { "title": "Registro documental", "text": "Visitas, ocorrências, intervenções e situações relevantes ficam documentadas, com data, responsável e evidências." }
+      ]
+    },
+    "coverage": {
+      "eyebrow": "Cobertura",
+      "title": "Gestão de imóveis em Maldonado, Punta del Este e regiões selecionadas do Uruguai",
+      "text": "Nossa atuação se concentra em Maldonado e Punta del Este, com possibilidade de atender outras localidades de acordo com as características do imóvel e o alcance do serviço.",
+      "viaticoNote": "A distância é uma estimativa: linha reta corrigida por um fator de rota. O valor definitivo é confirmado na proposta personalizada."
+    },
+    "quoter": {
+      "eyebrow": "Simulador",
+      "title": "Calcule uma estimativa preliminar da sua mensalidade",
+      "intro": "Três etapas: tipo de imóvel, nível de serviço e localização.",
+      "disclaimer": "Estimativa preliminar em dólares, sem impostos (IVA). Não é um orçamento definitivo: o valor final é confirmado em uma proposta personalizada.",
+      "cta": "Solicitar proposta personalizada"
+    },
+    "contact": {
+      "eyebrow": "Contato",
+      "title": "Solicite uma proposta",
+      "text": "Conte-nos sobre o seu imóvel e suas necessidades. Avaliamos o caso, combinamos uma conversa e preparamos uma proposta de serviços sob medida.",
+      "phone": null,
+      "whatsapp": null,
+      "email": null,
+      "address": null
+    },
+    "complementary": {
+      "eyebrow": "Serviços complementares",
+      "title": "Serviços que se somam a qualquer nível",
+      "intro": "São contratados à parte, com escopo, responsáveis e orçamento combinados previamente.",
+      "items": [
+        { "title": "Portas Abertas", "text": "Visitas programadas para arejar e renovar o ar do imóvel, com a frequência combinada e de acordo com o clima, a segurança e o estado do imóvel. Não substitui um diagnóstico técnico de umidade.", "image": "living-hogar" },
+        { "title": "Preparação para a chegada", "text": "Preparação do imóvel e coordenação de serviços antes da sua chegada.", "image": "cocina-parrillero" },
+        { "title": "Gestão da alta temporada", "text": "Administração do imóvel durante o uso por terceiros na alta temporada, com escopo definido em um acordo específico.", "image": "penthouse-terraza" },
+        { "title": "Manutenção e fornecedores", "text": "Coordenação de manutenção preventiva e corretiva, e de fornecedores especializados, dentro do escopo contratado.", "image": "inspeccion-tablero" },
+        { "title": "Áreas externas", "text": "Coordenação de piscina, jardinagem, limpeza e áreas complementares.", "image": "casa-piedra-campo" },
+        { "title": "Obras e reformas", "text": "Coordenação e acompanhamento de obras e reformas, com orçamento, escopo e responsáveis expressamente combinados.", "image": "inspeccion-exterior-tablet" }
+      ],
+      "note": "Os serviços complementares são orçados separadamente."
+    },
+    "bitacora": {
+      "eyebrow": "Gestão digital",
+      "title": "Cada imóvel tem seu próprio histórico. Cada ação fica registrada.",
+      "text": "Na PRIVAT acreditamos que uma gestão transparente precisa de informação documentada. Por isso, cada imóvel contará com um diário digital em que registramos ocorrências, visitas, intervenções, observações e situações relevantes, com data, responsável e evidências.",
+      "items": [
+        { "title": "Visitas e inspeções", "text": "Data, motivo, observações e resultados." },
+        { "title": "Ocorrências", "text": "Defeitos, anomalias, danos e situações imprevistas." },
+        { "title": "Manutenção", "text": "Trabalhos realizados, intervenções e recomendações." },
+        { "title": "Fornecedores", "text": "Visitas, diagnósticos, orçamentos e trabalhos executados." },
+        { "title": "Comunicações e documentos", "text": "Autorizações, fotos, documentos e comprovantes." }
+      ],
+      "note": "Em breve: acesso dos clientes à plataforma para consultar o histórico atualizado do seu imóvel de qualquer lugar.",
+      "image": "inspeccion-cocina"
+    },
+    "faqsection": {
+      "eyebrow": "Perguntas frequentes",
+      "title": "Perguntas frequentes",
+      "intro": "As dúvidas mais comuns de quem avalia nos confiar a gestão do seu imóvel.",
+      "closingTitle": "Tem outra dúvida?",
+      "closingText": "Cada imóvel tem necessidades particulares. Se você não encontrou a resposta que procurava, nossa equipe está à disposição para orientar você e ajudar a encontrar a solução adequada.",
+      "closingCta": "Fale conosco"
+    }
+  },
+  "levels": [
+    {
+      "level": 1,
+      "name": "Caseiro / Controle periódico",
+      "description": "Rondas de inspeção, controle pós-temporada, guarda das chaves e aviso imediato. Ideal para casas fechadas.",
+      "items": ["Rondas de inspeção", "Controle pós-temporada", "Guarda das chaves", "Aviso imediato"]
+    },
+    {
+      "level": 2,
+      "name": "Administração completa",
+      "description": "Pagamento pontual de serviços e tributos (UTE energia, OSE água, Contribuição Imobiliária e Imposto de Primária), gestão de funcionários no BPS (previdência social) e prestação de contas mensal.",
+      "items": ["Pagamento de UTE, OSE, Contribuição Imobiliária e Imposto de Primária", "Gestão de funcionários no BPS (previdência social)", "Prestação de contas mensal"]
+    },
+    {
+      "level": 3,
+      "name": "Property Management técnico",
+      "description": "Tudo o anterior, mais levantamento inicial de patologias da construção, plano de manutenção preventiva de 24 meses, orçamento anual projetado e direção de pequenas obras ou reformas.",
+      "items": ["Tudo o que inclui o nível 2", "Levantamento inicial de patologias", "Plano de manutenção preventiva de 24 meses", "Orçamento anual projetado", "Direção de pequenas obras ou reformas"]
+    }
+  ],
+  "faqCategories": {
+    "Sobre PRIVAT y sus servicios": "Sobre a PRIVAT e seus serviços",
+    "Administración y gestión": "Administração e gestão",
+    "Propietarios en el exterior": "Proprietários no exterior",
+    "Mantenimiento y reparaciones": "Manutenção e reparos",
+    "Costos y contratación": "Custos e contratação",
+    "Confianza y seguridad": "Confiança e segurança",
+    "Plataforma y seguimiento digital": "Plataforma e acompanhamento digital"
+  },
+  "faq": [
+    { "question": "O que é a PRIVAT e a que se dedica?", "answer": "A PRIVAT é uma empresa especializada na gestão e administração de imóveis. Coordenamos, supervisionamos e gerenciamos as necessidades de cada imóvel, buscando conservar seu valor, otimizar seu funcionamento e oferecer tranquilidade aos seus proprietários." },
+    { "question": "Que tipo de imóveis a PRIVAT administra?", "answer": "Trabalhamos com apartamentos, casas, residências, imóveis de temporada e outros imóveis. Adaptamos nossos serviços às características e necessidades particulares de cada imóvel." },
+    { "question": "A PRIVAT trabalha somente em Punta del Este?", "answer": "Nossa área de atuação está concentrada em Maldonado e Punta del Este, mas podemos avaliar solicitações de outras localidades do Uruguai de acordo com as características do imóvel e o serviço solicitado." },
+    { "question": "O que diferencia a PRIVAT de uma imobiliária tradicional?", "answer": "Nosso foco está na gestão e conservação de imóveis. Não nos limitamos a uma operação imobiliária: buscamos estabelecer uma relação contínua com o proprietário, cuidando dos aspectos operacionais, administrativos e de manutenção do seu imóvel." },
+    { "question": "Quais serviços posso contratar?", "answer": "Oferecemos diferentes serviços, que podem ser contratados individualmente ou por meio de uma proposta completa. Entre eles:\n• Administração e acompanhamento de gastos.\n• Controle de faturas e vencimentos.\n• Inspeções periódicas do imóvel.\n• Supervisão do estado geral do imóvel.\n• Coordenação de manutenção e reparos.\n• Gestão de fornecedores e serviços técnicos.\n• Limpeza e preparação.\n• Manutenção de jardins e piscinas.\n• Atendimento e coordenação diante de imprevistos.\n• Gestão completa de imóveis destinados ao uso de terceiros durante a alta temporada em Punta del Este.\n• Preparação do imóvel para a chegada dos proprietários.\nCada proposta é adaptada às necessidades do imóvel." },
+    { "question": "Preciso contratar todos os serviços?", "answer": "Não. Cada proprietário pode escolher os serviços de que precisa. Elaboramos uma proposta personalizada, evitando contratar serviços que não sejam necessários para o seu imóvel." },
+    { "question": "Posso contratar somente a manutenção do meu imóvel?", "answer": "Sim. É possível solicitar serviços específicos, como inspeções, manutenção preventiva, coordenação de reparos ou preparação do imóvel." },
+    { "question": "A PRIVAT faz inspeções quando não estou no Uruguai?", "answer": "Sim. Um dos nossos serviços consiste em estabelecer um cronograma de visitas para verificar o estado geral do imóvel, identificar possíveis problemas e comunicar qualquer situação que exija atenção.\nAlém disso, contamos com uma iniciativa chamada Portas Abertas: de acordo com a frequência combinada com o cliente, abrimos portas e janelas do imóvel durante uma visita programada para favorecer a circulação de ar. Essa prática contribui para renovar o ambiente interno, regular a umidade e reduzir os odores característicos de espaços que permanecem fechados por longos períodos." },
+    { "question": "Posso receber fotos ou relatórios sobre o estado do meu imóvel?", "answer": "Sim. Fornecemos relatórios periódicos acompanhados de fotos e observações relevantes, de acordo com a modalidade de serviço contratada. Também podemos preparar relatórios adicionais quando o proprietário precisar." },
+    { "question": "Moro fora do Uruguai. Posso contratar a PRIVAT mesmo assim?", "answer": "Com certeza. Um dos nossos principais focos é oferecer soluções a proprietários que moram fora do Uruguai e precisam de uma referência local de confiança para gerir seus imóveis." },
+    { "question": "Como posso me manter informado sobre meu imóvel a partir de outro país?", "answer": "Mantemos comunicação direta com nossos clientes, onde quer que estejam, e fornecemos informações sobre as gestões realizadas, gastos, manutenção e ocorrências relevantes. Em breve, os clientes também contarão com um diário digital do seu imóvel ou imóveis, com o histórico de gestão atualizado. Mantemos canais de comunicação abertos para atender dúvidas e coordenar situações que exijam acompanhamento." },
+    { "question": "Posso autorizar a PRIVAT a administrar pagamentos e gastos do meu imóvel?", "answer": "Sim. Podemos coordenar o acompanhamento e a gestão administrativa de faturas, serviços e gastos associados ao imóvel. Os procedimentos de autorização, disponibilidade de recursos e prestação de contas são definidos previamente com cada proprietário." },
+    { "question": "O que acontece se surgir um problema enquanto estou fora do país?", "answer": "Atuamos como referência local para identificar a situação, avaliar as alternativas e coordenar sua solução. Quando necessário, entramos em contato com o proprietário para solicitar autorização antes de realizar trabalhos ou assumir gastos extraordinários." },
+    { "question": "A PRIVAT coordena reparos?", "answer": "Sim. Coordenamos a atuação de fornecedores e técnicos especializados para atender às necessidades de manutenção e reparo do imóvel." },
+    { "question": "Como os fornecedores são selecionados?", "answer": "Trabalhamos com fornecedores e profissionais selecionados de acordo com o tipo de serviço necessário, considerando sua experiência e trajetória, e priorizando a qualidade do trabalho, a confiabilidade e uma boa relação entre custo e resultado." },
+    { "question": "Posso solicitar orçamentos antes de um reparo?", "answer": "Sim. Quando uma intervenção exige autorização ou representa um gasto extraordinário, podemos obter orçamentos para que o proprietário avalie e aprove a proposta antes de seguir adiante." },
+    { "question": "O que acontece em uma emergência?", "answer": "Diante de uma situação urgente, a PRIVAT coordena as ações necessárias para proteger o imóvel e reduzir possíveis danos. O alcance da atuação e as autorizações correspondentes são definidos previamente no contrato de serviço." },
+    { "question": "Quanto custa contratar a PRIVAT?", "answer": "O custo depende das características do imóvel, da sua localização, dos serviços solicitados e da frequência de atendimento necessária. Elaboramos propostas personalizadas para que cada proprietário conheça com clareza o escopo do serviço e os honorários." },
+    { "question": "Os gastos de manutenção estão incluídos no serviço?", "answer": "Não necessariamente. Os honorários de administração e gestão são separados dos gastos próprios do imóvel, como reparos, materiais, serviços públicos, fornecedores e manutenção. Esses gastos são de responsabilidade do proprietário e são administrados de acordo com as condições combinadas." },
+    { "question": "A PRIVAT adianta dinheiro para pagar gastos do imóvel?", "answer": "Não. Os recursos necessários para cobrir os gastos são do proprietário. A PRIVAT pode cuidar da sua coordenação, acompanhamento e prestação de contas, conforme as condições estabelecidas." },
+    { "question": "Existe um contrato de prestação de serviços?", "answer": "Sim. Formalizamos a relação por meio de um contrato que especifica os serviços contratados, responsabilidades, honorários, condições de funcionamento e demais aspectos relevantes." },
+    { "question": "Posso modificar os serviços contratados depois?", "answer": "Sim. As necessidades de um imóvel podem mudar com o tempo. É possível revisar e ajustar o escopo dos serviços mediante acordo entre as partes." },
+    { "question": "Existe um prazo mínimo de contratação?", "answer": "A PRIVAT não estabelece um prazo mínimo de contratação. As condições de permanência e encerramento do serviço são detalhadas na proposta e no contrato correspondente." },
+    { "question": "Como posso saber que meu imóvel está sendo bem cuidado?", "answer": "Trabalhamos com acompanhamento das tarefas, comunicação direta e informações sobre as gestões realizadas. Nosso objetivo é que o proprietário tenha conhecimento e controle sobre o que acontece com o seu imóvel." },
+    { "question": "A PRIVAT pode tomar decisões sobre meu imóvel sem me consultar?", "answer": "As decisões são tomadas respeitando as faculdades e autorizações estabelecidas no contrato. As intervenções extraordinárias e os gastos que exigem aprovação são comunicados previamente ao proprietário, exceto as ações urgentes expressamente autorizadas ou situações de força maior —como desastres naturais— que exijam uma ação imediata para proteger ou salvaguardar o patrimônio do cliente." },
+    { "question": "A PRIVAT se responsabiliza pelos trabalhos realizados por terceiros?", "answer": "A PRIVAT coordena e supervisiona as intervenções dentro do escopo do serviço contratado. A execução técnica e as garantias dos trabalhos são responsabilidade dos fornecedores ou profissionais responsáveis, conforme as condições de cada contratação." },
+    { "question": "Como posso começar a trabalhar com a PRIVAT?", "answer": "O primeiro passo é entrar em contato conosco e compartilhar alguns dados do seu imóvel e das suas necessidades. Vamos avaliar o caso, combinar uma conversa e preparar uma proposta de serviços adaptada às suas necessidades." },
+    { "question": "Posso consultar as informações do meu imóvel em uma plataforma online?", "answer": "Estamos preparando um diário digital para que cada cliente possa consultar as informações de gestão do seu imóvel, de acordo com as funcionalidades habilitadas e o serviço contratado. Estará disponível em breve." },
+    { "question": "Posso acessar faturas, comprovantes e documentos do meu imóvel?", "answer": "Sim. Quando a área de clientes estiver disponível, a documentação digital relacionada à gestão poderá ser consultada lá, depois de carregada na plataforma. Enquanto isso, nós a compartilhamos com os relatórios e prestações de contas." },
+    { "question": "Posso consultar o histórico de manutenção do meu imóvel?", "answer": "Sim. Registramos as gestões e intervenções realizadas, o que facilita o acompanhamento de trabalhos, ocorrências e tarefas de manutenção. A consulta online desse histórico estará disponível com a área de clientes." },
+    { "question": "Posso contratar a PRIVAT para administrar mais de um imóvel?", "answer": "Sim. Podemos gerir vários imóveis de um mesmo titular. A proposta é adaptada à quantidade de imóveis, às suas localizações e às necessidades de administração de cada um." },
+    { "question": "Os relatórios ficam disponíveis para consulta posterior?", "answer": "Os relatórios e registros digitais gerados e carregados na plataforma poderão ser consultados posteriormente, de acordo com as funcionalidades habilitadas e as condições do serviço contratado." }
+  ]
+}

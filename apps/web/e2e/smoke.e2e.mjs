@@ -16,6 +16,7 @@ const engine = playwright[BROWSER];
 if (!engine) throw new Error(`BROWSER inválido: ${BROWSER}`);
 
 const WEB_URL = process.env.WEB_URL ?? 'http://127.0.0.1:4173';
+const API_URL = process.env.API_URL ?? 'http://127.0.0.1:3000';
 const SHOTS_DIR = process.env.SHOTS_DIR;
 
 // Widget Turnstile simulado en el navegador: entrega el token de prueba de Cloudflare.
@@ -72,7 +73,8 @@ try {
   await step('portada y secciones nuevas (Análisis web del cliente, 11/11/2026)', async () => {
     await page.getByRole('heading', { level: 1, name: 'Gestión integral y conservación patrimonial de propiedades en Uruguay' }).waitFor();
     await page.locator('#inicio').getByRole('link', { name: 'Solicitar una propuesta' }).waitFor();
-    await page.locator('#inicio').getByRole('link', { name: 'Calcular mi abono' }).waitFor();
+    // "Calcular mi abono" solo aparece con el cotizador visible (oculto por defecto).
+    assert.equal(await page.locator('#inicio').getByRole('link', { name: 'Calcular mi abono' }).count(), 0);
     await page.getByText('Tu propiedad, nuestro compromiso.').first().waitFor();
     await page.getByRole('heading', { level: 2, name: 'Prestaciones que se suman a cualquier nivel' }).waitFor();
     await page.getByRole('heading', { level: 2, name: /Cada propiedad tiene su propio historial/ }).waitFor();
@@ -135,20 +137,21 @@ try {
 
   if (SHOTS_DIR) await page.screenshot({ path: `${SHOTS_DIR}/landing-escritorio.png` });
 
-  await step('mapa: se carga al llegar y estima distancia y viático', async () => {
+  await step('mapa: se carga al llegar y muestra solo la zona de cobertura (cotizador oculto: sin distancia ni viático)', async () => {
     await page.locator('#cobertura').scrollIntoViewIfNeeded();
     const map = page.getByTestId('coverage-map');
     await map.locator('.leaflet-control-zoom').waitFor({ timeout: 15_000 });
     assert.ok(requested.some((u) => u.includes('MapView')), 'el chunk del mapa no se cargó');
-    // El centro inicial del mapa (-32.6, -55.9) está dentro de Uruguay.
+    assert.equal(await map.getAttribute('data-interactive'), 'false');
+    assert.equal(await map.getAttribute('role'), 'region');
+    // Un clic no calcula nada: no hay pedido de distancia ni montos.
     const box = await map.boundingBox();
-    const estimate = page.waitForResponse((r) => r.url().endsWith('/public/travel-estimate'));
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    assert.equal((await estimate).status(), 200);
-    await page.getByTestId('travel-estimate').waitFor();
-    const text = await page.getByTestId('travel-estimate').innerText();
-    assert.match(text, /km/);
-    assert.match(text, /US\$|USD/);
+    await page.waitForTimeout(1_000);
+    assert.ok(!requested.some((u) => u.endsWith('/public/travel-estimate')), 'no debe pedir distancia ni viático');
+    assert.equal(await page.getByTestId('travel-estimate').count(), 0);
+    const text = await page.locator('#cobertura').innerText();
+    assert.ok(!/US\$|USD|vi[aá]tico|Toca el mapa/i.test(text), `la cobertura no debe hablar de montos ni de tocar el mapa: ${text.slice(0, 120)}`);
   });
 
   if (SHOTS_DIR) {
@@ -170,34 +173,18 @@ try {
     assert.ok(result.covered, `el mapa tapa el menú (elemento visible: ${result.at})`);
   });
 
-  await step('cotizador: muestra baja, alta y anual devueltos por la API', async () => {
-    await page.getByRole('link', { name: 'Usar en el cotizador' }).click();
-    await page.getByLabel('Casa premium 400-700 m²').check();
-    await page.getByRole('radio', { name: /Property Management técnico/ }).check();
-    const sim = page.waitForResponse((r) => r.url().endsWith('/public/simulations'));
-    await page.getByRole('button', { name: 'Ver estimación' }).click();
-    const res = await sim;
-    assert.equal(res.status(), 200);
-    const body = await res.json();
-    const result = page.getByTestId('quote-result');
-    await result.waitFor();
-    const shown = await result.innerText();
-    const fmt = (v) => new Intl.NumberFormat('es-UY', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(v));
-    for (const key of ['lowFee', 'highFee', 'annualFee']) assert.ok(shown.includes(fmt(body[key])), `no se muestra ${key}`);
-    assert.match(shown, /Estimación preliminar/);
-    assert.match(shown, /sin IVA/);
-    await result.getByRole('link', { name: 'Solicitar propuesta personalizada' }).waitFor();
-    // La respuesta pública no trae datos comerciales sensibles.
-    assert.ok(!('hourlyRate' in body) && !('premiumPct' in body));
-  });
-
-  if (SHOTS_DIR) await page.locator('#cotizador').screenshot({ path: `${SHOTS_DIR}/cotizador-resultado.png` });
-
-  await step('cotizador: sin tarifa publicada informa sin inventar precios', async () => {
-    await page.getByLabel('Apartamento en torre').check();
-    await page.getByRole('radio', { name: /Cuidador/ }).check();
-    await page.getByRole('button', { name: 'Ver estimación' }).click();
-    await page.getByText('Todavía no hay una tarifa publicada').waitFor();
+  await step('cotizador oculto (valor por defecto): sin sección, sin enlace, sin botón, sin montos y la API responde 404', async () => {
+    assert.equal(await page.locator('#cotizador').count(), 0, 'no debe existir la sección');
+    assert.equal(await page.getByRole('link', { name: 'Cotizador', exact: true }).count(), 0, 'no debe estar en el menú');
+    assert.equal(await page.getByRole('link', { name: /Calcular mi abono/ }).count(), 0, 'no debe estar el botón de la portada');
+    assert.equal(await page.locator('a[href="#cotizador"]').count(), 0, 'ningún enlace al cotizador');
+    const body = await page.locator('body').innerText();
+    assert.ok(!/US\$\s?\d|USD\s?\d|Ver estimación/.test(body), 'la landing no debe mostrar montos');
+    // Ocultarlo en la web no basta: la API pública tampoco devuelve montos.
+    const point = { lat: -34.8436, lng: -54.6331 };
+    const post = (path, b) => fetch(`${API_URL}${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
+    assert.equal((await post('/public/simulations', { propertyTypeCode: 'CASA_PREMIUM', serviceLevel: 3, ...point })).status, 404);
+    assert.equal((await post('/public/travel-estimate', point)).status, 404);
   });
 
   await step('formulario: Turnstile se carga al interactuar y la API rechaza un token no válido', async () => {
@@ -252,7 +239,8 @@ try {
     assert.equal(await btn.getAttribute('aria-expanded'), 'false');
     await btn.click();
     assert.equal(await m.getByRole('button', { name: 'Cerrar' }).getAttribute('aria-expanded'), 'true');
-    await m.locator('#menu-movil').getByRole('link', { name: 'Cotizador' }).waitFor();
+    await m.locator('#menu-movil').getByRole('link', { name: 'Cobertura' }).waitFor();
+    assert.equal(await m.locator('#menu-movil').getByRole('link', { name: 'Cotizador' }).count(), 0, 'el menú móvil no debe ofrecer el cotizador oculto');
   });
   if (SHOTS_DIR) {
     await m.getByRole('button', { name: 'Cerrar' }).click();
@@ -260,7 +248,7 @@ try {
   }
   await mctx.close();
 
-  await step('API dormida (Render gratuito): avisa, espera y luego calcula sin error', async () => {
+  await step('API dormida (Render gratuito): el formulario avisa, espera y la despierta sin error', async () => {
     const wctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
     const w = await wctx.newPage();
     // Como Render mientras despierta: responde una página HTML sin cabeceras CORS durante unos segundos.
@@ -270,14 +258,10 @@ try {
     );
     await w.goto(WEB_URL, { waitUntil: 'networkidle' });
     wakeAt = Date.now() + 6_000;
-    await w.locator('#cobertura').scrollIntoViewIfNeeded();
-    const map = w.getByTestId('coverage-map');
-    await map.locator('.leaflet-control-zoom').waitFor({ timeout: 15_000 });
-    const box = await map.boundingBox();
-    await w.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await w.locator('#contacto').scrollIntoViewIfNeeded();
+    await w.getByLabel('Nombre y apellido').fill('Prueba');
     await w.getByTestId('api-waking').first().waitFor({ timeout: 5_000 });
-    await w.getByTestId('travel-estimate').waitFor({ timeout: 30_000 });
-    assert.equal(await w.getByTestId('api-waking').count(), 0, 'el aviso debe desaparecer al despertar');
+    await w.waitForFunction(() => document.querySelectorAll('[data-testid="api-waking"]').length === 0, null, { timeout: 30_000 });
     assert.equal(await w.getByText('No pudimos conectar con el servidor').count(), 0);
     await wctx.close();
   });

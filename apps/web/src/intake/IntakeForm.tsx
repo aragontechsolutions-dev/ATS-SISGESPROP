@@ -60,7 +60,9 @@ export function IntakeForm({
       return;
     }
     headingRef.current?.focus();
-    headingRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    // Respeta "reducir movimiento" del sistema (accesibilidad): sin desplazamiento animado.
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    headingRef.current?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
   }, [screen]);
 
   const set = (id: string, value: unknown) => {

@@ -135,7 +135,7 @@ export async function createApp(
 export async function resetData(prisma: PrismaService): Promise<void> {
   await prisma.$executeRaw`TRUNCATE consent_record, lead, simulation, publication`;
   // Borradores del panel (los vuelve a cargar cada prueba que los necesite).
-  await prisma.$executeRaw`TRUNCATE content_block, faq, testimonial, calc_profile, travel_tier, travel_config`;
+  await prisma.$executeRaw`TRUNCATE content_block, faq, testimonial, calc_profile, travel_tier, travel_config, service_level_translation`;
   await prisma.$executeRaw`DELETE FROM pricing_param`;
   await prisma.$executeRaw`DELETE FROM media_asset`;
   await prisma.$executeRaw`INSERT INTO pricing_param (id, key, value) VALUES (gen_random_uuid(), 'TERRITORY_TOLERANCE_KM', 2)`;
@@ -159,6 +159,8 @@ export async function insertAdmin(prisma: PrismaService, id: string, email = 'ad
 export function seedContentSections(): Record<string, unknown> {
   const sql = readFileSync(new URL('../../prisma/seed.sql', import.meta.url), 'utf8');
   const out: Record<string, unknown> = {};
-  for (const m of sql.matchAll(/'([a-z]+)', 'main', '(.*?)'::jsonb/g)) out[m[1]!] = JSON.parse(m[2]!);
+  // Solo las inserciones en español: "(gen_random_uuid(), 'seccion', 'main', '{...}'::jsonb". Las
+  // traducciones del seed llevan el idioma después de 'main' y no coinciden.
+  for (const m of sql.matchAll(/\(gen_random_uuid\(\), '([a-z]+)', 'main', '(\{.*?\})'::jsonb/g)) out[m[1]!] = JSON.parse(m[2]!);
   return out;
 }

@@ -14,6 +14,7 @@
  */
 
 import type { ImageKey, MediaRef } from './images';
+import { DEFAULT_LOCALE, setLocale, UI, type Locale } from './i18n';
 
 export interface PropertyTypeOption {
   code: string;
@@ -39,6 +40,12 @@ export interface FaqItem {
 
 export interface SiteContent {
   provisional: boolean;
+  /**
+   * Cotizador visible (Panel → Ajustes → "Mostrar cotizador"). Por defecto OCULTO (pedido del
+   * cliente, 28/11/2026): sin sección, sin enlace en el menú, sin botón en la portada y mapa solo de
+   * cobertura. La API también lo bloquea (404) con el interruptor apagado.
+   */
+  showQuoter: boolean;
   /** Imágenes subidas que usa la publicación (id → texto alternativo y carpeta pública). */
   media: Record<string, MediaRef>;
   brand: { name: string };
@@ -109,6 +116,7 @@ const BASE_PROPERTY_TYPES: PropertyTypeOption[] = [
 
 const FALLBACK_CONTENT: SiteContent = {
   provisional: true,
+  showQuoter: false,
   media: {},
   /** Nombre confirmado por el cliente (P-1). Logo y dominio: pendientes. */
   brand: { name: 'PRIVAT' },
@@ -286,7 +294,7 @@ const FALLBACK_CONTENT: SiteContent = {
   coverage: {
     "eyebrow": "Cobertura",
     "title": "Gestión de propiedades en Maldonado, Punta del Este y zonas seleccionadas de Uruguay",
-    "text": "Nuestra operación se concentra en Maldonado y Punta del Este, con posibilidad de atender otras localidades según las características del inmueble y el alcance del servicio. Toca el mapa donde está tu propiedad para ver la distancia aproximada desde nuestra base.",
+    "text": "Nuestra operación se concentra en Maldonado y Punta del Este, con posibilidad de atender otras localidades según las características del inmueble y el alcance del servicio.",
     "viaticoNote": "La distancia es una estimación: línea recta corregida por un factor de ruta. El valor definitivo se confirma en la propuesta personalizada."
   },
   quoter: {
@@ -488,7 +496,8 @@ const FALLBACK_CONTENT: SiteContent = {
 
 interface PublishedContent {
   sections: {
-    settings: { provisional: boolean; clientAccess: SiteContent['clientAccess']; privacyPolicyVersion: string };
+    /** showQuoter no existe en publicaciones anteriores al 28/11/2026: se toma como oculto. */
+    settings: { provisional: boolean; clientAccess: SiteContent['clientAccess']; privacyPolicyVersion: string; showQuoter?: boolean };
     brand: SiteContent['brand'];
     seo: SiteContent['seo'];
     nav: { items: SiteContent['nav'] };
@@ -510,6 +519,17 @@ interface PublishedContent {
   propertyTypes: Array<{ code: string; name: string }>;
   /** Publicaciones anteriores a la Etapa D4 no traen imágenes subidas. */
   media?: Record<string, MediaRef>;
+  /**
+   * Inglés, portugués y alemán (Etapa L2, ADR-023), ya completos: la API rellena con el español lo
+   * que falta. Publicaciones anteriores no los traen: entonces se usa el español.
+   */
+  translations?: Partial<Record<Exclude<Locale, 'es'>, LocalizedPublished>>;
+}
+
+interface LocalizedPublished {
+  sections: PublishedContent['sections'];
+  services: PublishedContent['services'];
+  faq: PublishedContent['faq'];
 }
 
 const generated = import.meta.glob<{ content: PublishedContent }>('./generated/published-content.json', {
@@ -518,10 +538,13 @@ const generated = import.meta.glob<{ content: PublishedContent }>('./generated/p
 });
 const published = Object.values(generated)[0]?.content;
 
-function fromPublished(p: PublishedContent): SiteContent {
-  const s = p.sections;
+function fromPublished(p: PublishedContent, l: Locale): SiteContent {
+  // Idioma pedido si la publicación lo trae; si no, español (respaldo).
+  const view: LocalizedPublished = (l !== 'es' && p.translations?.[l]) || p;
+  const s = view.sections;
   return {
     provisional: s.settings.provisional,
+    showQuoter: s.settings.showQuoter === true,
     media: p.media && typeof p.media === 'object' ? p.media : {},
     clientAccess: s.settings.clientAccess,
     privacyPolicyVersion: s.settings.privacyPolicyVersion,
@@ -533,7 +556,7 @@ function fromPublished(p: PublishedContent): SiteContent {
     hero: { ...FALLBACK_CONTENT.hero, ...s.hero },
     services: {
       ...s.services,
-      levels: p.services
+      levels: view.services
         .filter((l): l is typeof l & { level: 1 | 2 | 3 } => l.level >= 1 && l.level <= 3)
         .map((l) => ({ level: l.level, name: l.name, description: l.description, items: l.items })),
     },
@@ -545,15 +568,40 @@ function fromPublished(p: PublishedContent): SiteContent {
     quoter: s.quoter,
     contact: s.contact,
     footer: s.footer,
-    faq: p.faq.map((f) => ({ category: f.category ?? 'Preguntas frecuentes', question: f.question, answer: f.answer })),
+    faq: view.faq.map((f) => ({ category: f.category ?? 'Preguntas frecuentes', question: f.question, answer: f.answer })),
     testimonials: p.testimonials,
   };
 }
 
-export const content: SiteContent = published ? fromPublished(published) : FALLBACK_CONTENT;
+/** Contenido en el idioma pedido: las traducciones publicadas desde el panel (o el español). */
+function buildContent(l: Locale): SiteContent {
+  return published ? fromPublished(published, l) : FALLBACK_CONTENT;
+}
+
+/** Enlaces del menú: sin "Cotizador" mientras el cotizador esté oculto. */
+function navFor(c: SiteContent) {
+  return c.nav.filter((item) => c.showQuoter || item.href !== '#cotizador');
+}
 
 /** Nombres publicados de los tipos de propiedad (el segmento del formulario es fijo por código). */
-export const PROPERTY_TYPES: PropertyTypeOption[] = BASE_PROPERTY_TYPES.map((t) => ({
-  ...t,
-  name: published?.propertyTypes.find((p) => p.code === t.code)?.name ?? t.name,
-}));
+function propertyTypesFor(l: Locale): PropertyTypeOption[] {
+  return BASE_PROPERTY_TYPES.map((t) => {
+    const es = published?.propertyTypes.find((p) => p.code === t.code)?.name ?? t.name;
+    return { ...t, name: l === 'es' ? es : (UI[l].propertyTypeNames[t.code] ?? es) };
+  });
+}
+
+/*
+ * Enlaces vivos (ES modules): los componentes leen estos valores al renderizar. setSiteLocale se
+ * llama UNA vez antes de renderizar (navegador: según la ruta; prerender: una vez por idioma).
+ */
+export let content: SiteContent = buildContent(DEFAULT_LOCALE);
+export let NAV_ITEMS = navFor(content);
+export let PROPERTY_TYPES: PropertyTypeOption[] = propertyTypesFor(DEFAULT_LOCALE);
+
+export function setSiteLocale(l: Locale): void {
+  setLocale(l);
+  content = buildContent(l);
+  NAV_ITEMS = navFor(content);
+  PROPERTY_TYPES = propertyTypesFor(l);
+}

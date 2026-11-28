@@ -37,6 +37,7 @@ export const SECTIONS: Array<{ id: string; title: string; fields: FieldMeta[] }>
       { key: 'provisional', label: 'Contenido provisorio (muestra el aviso y evita que Google indexe)', kind: 'bool' },
       { key: 'clientAccess', label: 'Botón "Acceso clientes"', kind: 'enum', options: [{ value: 'proximamente', label: 'Mostrar como "Pronto"' }, { value: 'oculto', label: 'Ocultar' }] },
       t('privacyPolicyVersion', 'Versión de la política de privacidad', 40, 'Se guarda con cada consentimiento. Cámbiala al publicar una política nueva.'),
+      { key: 'showQuoter', label: 'Mostrar el cotizador (sección, enlace del menú, botón "Calcular mi abono" y distancia/viático en el mapa). Apagado: no se muestran precios', kind: 'bool' },
     ],
   },
   { id: 'brand', title: 'Marca', fields: [t('name', 'Nombre comercial', 60)] },

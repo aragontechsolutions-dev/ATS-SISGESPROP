@@ -66,8 +66,10 @@ model ContentBlock {
   updatedById String?  @map("updated_by") @db.Uuid
   updatedBy   AdminProfile? @relation(fields: [updatedById], references: [id])
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  /// Idioma del texto (es, en, pt, de). El español es el original y el respaldo (ADR-023).
+  locale      String   @default("es")
 
-  @@unique([section, key])
+  @@unique([section, key, locale])
   @@map("content_block")
 }
 
@@ -80,7 +82,23 @@ model ServiceLevel {
   imageId       String?  @map("image_id") @db.Uuid
   image         MediaAsset? @relation(fields: [imageId], references: [id])
 
+  translations ServiceLevelTranslation[]
+
   @@map("service_level")
+}
+
+/// Nombre, descripción e ítems de un nivel de servicio en otro idioma (en, pt, de). ADR-023.
+model ServiceLevelTranslation {
+  id            String       @id @default(uuid()) @db.Uuid
+  level         Int
+  serviceLevel  ServiceLevel @relation(fields: [level], references: [level], onDelete: Cascade)
+  locale        String
+  name          String
+  description   String
+  includedItems Json         @map("included_items")
+
+  @@unique([level, locale])
+  @@map("service_level_translation")
 }
 
 model Faq {
@@ -91,7 +109,10 @@ model Faq {
   answer    String
   sortOrder Int     @default(0) @map("sort_order")
   visible   Boolean @default(true)
+  /// Idioma de la pregunta: cada idioma tiene su propia lista (ADR-023).
+  locale    String  @default("es")
 
+  @@index([locale, sortOrder])
   @@map("faq")
 }
 
@@ -280,6 +301,8 @@ model Lead {
   residenceCountry String?     @map("residence_country")
   /// Ubicación del inmueble en texto libre (opcional; localidad o zona, no la dirección exacta).
   propertyLocation String?     @map("property_location")
+  /// Idioma de la página desde la que llegó la consulta (para responder en ese idioma).
+  locale         String?
   status         LeadStatus    @default(NUEVA)
   createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
 

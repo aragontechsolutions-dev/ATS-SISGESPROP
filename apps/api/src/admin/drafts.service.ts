@@ -1,7 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.ts';
 import type { PricingSnapshot, PublishedProfile } from '../simulation/pricing-snapshot.ts';
-import { CONTENT_SECTIONS, mediaIdsIn, type ContentSection } from './content/content-schema.ts';
+import {
+  CONTENT_SECTIONS,
+  LOCALIZED_SECTIONS,
+  SHARED_SECTIONS,
+  TRANSLATION_LOCALES,
+  mediaIdsIn,
+  mergeTranslation,
+  type ContentSection,
+  type TranslationLocale,
+} from './content/content-schema.ts';
 import { MEDIA_STORE, type MediaStore } from './media/media-store.ts';
 
 /** Decimal de Prisma → texto sin notación científica (formato del snapshot). */
@@ -19,6 +28,19 @@ export interface DraftContent {
    * que una versión restaurada conserve sus imágenes.
    */
   media: Record<string, { alt: string; baseUrl: string }>;
+  /**
+   * Contenido en inglés, portugués y alemán (ADR-023), ya completo: lo que falta se toma del español
+   * (y se informa en `missing` para avisar al publicar). Imágenes y datos compartidos: del español.
+   */
+  translations: Record<TranslationLocale, LocaleContent>;
+}
+
+export interface LocaleContent {
+  sections: Partial<Record<ContentSection, Record<string, unknown>>>;
+  services: DraftContent['services'];
+  faq: DraftContent['faq'];
+  /** Partes sin traducir que se muestran en español: secciones, "faq" y "niveles". */
+  missing: string[];
 }
 
 /**
@@ -79,16 +101,50 @@ export class DraftsService {
   async buildContent(): Promise<DraftContent> {
     const [blocks, services, faq, testimonials, propertyTypes] = await Promise.all([
       this.prisma.contentBlock.findMany({ where: { key: 'main' } }),
-      this.prisma.serviceLevel.findMany({ orderBy: { level: 'asc' } }),
+      this.prisma.serviceLevel.findMany({ orderBy: { level: 'asc' }, include: { translations: true } }),
       this.prisma.faq.findMany({ where: { visible: true }, orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }] }),
       this.prisma.testimonial.findMany({ where: { visible: true }, orderBy: { authorizedAt: 'desc' } }),
       this.prisma.propertyType.findMany({ orderBy: { sortOrder: 'asc' } }),
     ]);
     const sections: DraftContent['sections'] = {};
     for (const b of blocks) {
-      if (Object.hasOwn(CONTENT_SECTIONS, b.section)) {
+      if (b.locale === 'es' && Object.hasOwn(CONTENT_SECTIONS, b.section)) {
         sections[b.section as ContentSection] = b.value as Record<string, unknown>;
       }
+    }
+    const esServices = services.map((s) => ({
+      level: s.level,
+      name: s.name,
+      description: s.description,
+      items: Array.isArray(s.includedItems) ? (s.includedItems as string[]) : [],
+    }));
+    const faqOf = (locale: string) =>
+      faq.filter((f) => f.locale === locale).map((f) => ({ category: f.category, question: f.question, answer: f.answer }));
+    const esFaq = faqOf('es');
+
+    const translations = {} as Record<TranslationLocale, LocaleContent>;
+    for (const locale of TRANSLATION_LOCALES) {
+      const missing: string[] = [];
+      const tSections: LocaleContent['sections'] = {};
+      for (const name of SHARED_SECTIONS) if (sections[name]) tSections[name] = sections[name];
+      for (const name of LOCALIZED_SECTIONS) {
+        const es = sections[name];
+        const tr = blocks.find((b) => b.locale === locale && b.section === name)?.value as Record<string, unknown> | undefined;
+        if (tr && es) tSections[name] = mergeTranslation(name, es, tr);
+        else if (es) {
+          tSections[name] = es;
+          missing.push(name);
+        }
+      }
+      const tServices = services.map((s, i) => {
+        const t = s.translations.find((x) => x.locale === locale);
+        if (!t) return esServices[i]!;
+        return { level: s.level, name: t.name, description: t.description, items: Array.isArray(t.includedItems) ? (t.includedItems as string[]) : [] };
+      });
+      if (services.some((s) => !s.translations.some((x) => x.locale === locale))) missing.push('niveles');
+      const tFaq = faqOf(locale);
+      if (tFaq.length === 0 && esFaq.length > 0) missing.push('faq');
+      translations[locale] = { sections: tSections, services: tServices, faq: tFaq.length ? tFaq : esFaq, missing };
     }
     const ids = [...mediaIdsIn(sections)];
     const assets = ids.length ? await this.prisma.mediaAsset.findMany({ where: { id: { in: ids } } }) : [];
@@ -97,13 +153,9 @@ export class DraftsService {
     return {
       sections,
       media,
-      services: services.map((s) => ({
-        level: s.level,
-        name: s.name,
-        description: s.description,
-        items: Array.isArray(s.includedItems) ? (s.includedItems as string[]) : [],
-      })),
-      faq: faq.map((f) => ({ category: f.category, question: f.question, answer: f.answer })),
+      translations,
+      services: esServices,
+      faq: esFaq,
       testimonials: testimonials.map((t) => ({ author: t.author, text: t.text })),
       propertyTypes: propertyTypes.map((t) => ({ code: t.code, name: t.name })),
     };

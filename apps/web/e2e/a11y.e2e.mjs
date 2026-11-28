@@ -43,16 +43,10 @@ try {
     await page.locator('#cobertura').scrollIntoViewIfNeeded();
     const map = page.getByTestId('coverage-map');
     await map.locator('.leaflet-control-zoom').waitFor();
-    const box = await map.boundingBox();
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await page.getByTestId('travel-estimate').waitFor();
-    await page.getByLabel('Casa premium 400-700 m²').check();
-    await page.getByRole('radio', { name: /Property Management técnico/ }).check();
-    await page.getByRole('button', { name: 'Ver estimación' }).click();
-    await page.getByTestId('quote-result').waitFor();
+    // Cotizador oculto (valor por defecto): el mapa solo muestra la zona de cobertura.
     await page.getByLabel('Nombre y apellido').fill('Prueba');
     await page.getByTestId('turnstile').waitFor({ state: 'attached' });
-    await audit(page, `landing con mapa, resultado y formulario (${label})`);
+    await audit(page, `landing con mapa de cobertura y formulario (${label})`);
     const faq = page.getByTestId('faq');
     await faq.getByRole('button', { name: 'Propietarios en el exterior' }).click();
     await faq.getByRole('button', { name: /Vivo fuera de Uruguay/ }).click();
@@ -120,6 +114,11 @@ try {
     throw e;
   }
   await audit(page, 'panel: Contenidos');
+  await page.getByRole('button', { name: 'Deutsch', exact: true }).click();
+  await page.getByText(/Traducción al Deutsch/).waitFor();
+  await audit(page, 'panel: Contenidos (traducción al alemán)');
+  await page.getByRole('button', { name: 'Español', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Secciones' }).getByRole('button', { name: 'Ajustes generales' }).waitFor();
   for (const [tab, heading] of [['Precios y viáticos', 'Precios y viáticos'], ['Consultas', 'Consultas recibidas'], ['Publicar', 'Publicar'], ['Registro de cambios', 'Registro de cambios']]) {
     await page.getByRole('navigation', { name: 'Secciones del panel' }).getByRole('button', { name: tab }).click();
     await page.getByRole('heading', { level: 1, name: heading }).waitFor();

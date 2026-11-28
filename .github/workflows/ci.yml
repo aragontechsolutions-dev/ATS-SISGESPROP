@@ -176,6 +176,23 @@ jobs:
           node e2e/a11y.e2e.mjs
           node e2e/intake.e2e.mjs
 
+      # Idiomas (ADR-023): admin.e2e ya publicó con las traducciones del seed; se recompila la web
+      # con lo publicado (como en producción) y se prueba cada idioma.
+      - name: e2e idiomas (recompila la web con lo publicado)
+        working-directory: apps/web
+        env:
+          VITE_API_URL: http://127.0.0.1:3000
+          VITE_SITE_URL: http://127.0.0.1:4173
+          VITE_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+          VITE_SUPABASE_URL: http://127.0.0.1:54321
+          VITE_SUPABASE_ANON_KEY: anon-ci
+        run: |
+          pkill -f "vite preview" || true
+          npm run build
+          nohup npx vite preview --outDir dist/client --host 127.0.0.1 --port 4173 --strictPort > /tmp/web.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/en/ > /dev/null && break; sleep 1; done
+          node e2e/i18n.e2e.mjs
+
       - name: Logs si falla
         if: failure()
         run: tail -n 100 /tmp/api.log /tmp/web.log /tmp/fake-auth.log

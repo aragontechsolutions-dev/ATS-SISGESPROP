@@ -6,6 +6,8 @@
  *
  * La lista de claves es la misma que acepta la API (content-schema.ts, IMAGE_KEYS).
  */
+import { UI } from './i18n';
+
 export const IMAGE_KEYS = [
   'casa-piscina-jardin',
   'casa-colinas',
@@ -27,24 +29,8 @@ export const IMAGE_KEYS = [
 
 export type ImageKey = (typeof IMAGE_KEYS)[number];
 
-export const IMAGE_ALT: Record<ImageKey, string> = {
-  'casa-piscina-jardin': 'Casa contemporánea con piscina y jardín',
-  'casa-colinas': 'Casa entre colinas y rocas, con piscina',
-  'galeria-laguna': 'Galería con parrillero y vista a una laguna',
-  'living-hogar': 'Living luminoso con hogar y ventanales al jardín',
-  'cocina-parrillero': 'Cocina y comedor con parrillero',
-  'casa-hormigon-madera': 'Casa de hormigón y madera con jardín',
-  'casa-bosque': 'Casa de hormigón en un bosque, con deck exterior',
-  'penthouse-terraza': 'Terraza de un penthouse con vista al puerto',
-  'casa-piedra-campo': 'Casa de piedra en el campo, con galería y piscina',
-  'casa-frente-mar': 'Casa frente al mar con deck y piscina sobre las dunas',
-  'oficina-administracion': 'Escritorio con documentación contable y gráficos',
-  'inspeccion-cocina': 'Inspección de una cocina con planilla de control',
-  'inspeccion-exterior-piedra': 'Inspección exterior de una casa de piedra con piscina',
-  'inspeccion-exterior-tablet': 'Inspección exterior de una vivienda con tableta',
-  'inspeccion-azotea': 'Inspección de una azotea con techo verde',
-  'inspeccion-tablero': 'Revisión de un tablero eléctrico',
-};
+/** Textos alternativos en español (el panel los usa como nombre). Los de cada idioma: i18n.ts. */
+export const IMAGE_ALT: Record<ImageKey, string> = UI.es.imageAlt;
 
 /** Imagen de cada nivel de servicio (los niveles vienen de la tabla service_level). */
 export const LEVEL_IMAGE: Record<1 | 2 | 3, ImageKey> = {

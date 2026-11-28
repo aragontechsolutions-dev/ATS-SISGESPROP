@@ -17,6 +17,9 @@ import { CurrentAdmin } from '../current-admin.decorator.ts';
 import { audit } from '../audit.ts';
 import { DraftsService } from '../drafts.service.ts';
 import { DEPLOY_TRIGGER, type DeployTrigger } from './deploy-trigger.ts';
+import { TRANSLATION_LOCALES, type TranslationLocale } from '../content/content-schema.ts';
+
+const LOCALE_NAMES: Record<TranslationLocale, string> = { en: 'Inglés', pt: 'Portugués', de: 'Alemán' };
 
 /** Versión del formato de PUBLICATION.snapshot (para migraciones futuras del formato). */
 export const SNAPSHOT_SCHEMA_VERSION = 1;
@@ -75,6 +78,14 @@ export class AdminPublishController {
       if (pricing.profiles.length === 0) warnings.push('No hay perfiles de cálculo: el cotizador responderá "sin tarifa".');
     } else {
       warnings.push('Sin base de operaciones: el cotizador público seguirá "no configurado".');
+    }
+
+    // Idiomas (ADR-023): lo no traducido se publica en español; se avisa para que no pase inadvertido.
+    for (const locale of TRANSLATION_LOCALES) {
+      const missing = content.translations[locale].missing;
+      if (missing.length) {
+        warnings.push(`${LOCALE_NAMES[locale]}: ${missing.length} parte(s) sin traducir se muestran en español (${missing.join(', ')}).`);
+      }
     }
 
     const snapshot = { schemaVersion: SNAPSHOT_SCHEMA_VERSION, content, pricing };

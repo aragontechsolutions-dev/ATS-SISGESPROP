@@ -25,3 +25,5 @@ Cada decisión técnica relevante se registra con su contexto, la decisión y su
 | [ADR-019](ADR-019-busqueda-direcciones-nominatim.md) | Mapa de la base con búsqueda de direcciones (Nominatim) | Aceptada |
 | [ADR-020](ADR-020-imagenes-subidas-storage.md) | Imágenes subidas desde el panel: validación y limpieza en la API, Storage público de solo lectura | Aceptada |
 | [ADR-021](ADR-021-formulario-presentacion-reemplaza-cotizador.md) | El formulario de presentación (EF-WEB-001) reemplaza al cotizador: sin precios en la web | Aceptada (maqueta en revisión) |
+| [ADR-022](ADR-022-interruptor-del-cotizador.md) | Interruptor "Mostrar cotizador": oculto por defecto en la web y en la API pública | Aceptada |
+| [ADR-023](ADR-023-landing-multilenguaje.md) | Landing en español, inglés, portugués y alemán: una dirección por idioma, edición por idioma y español como respaldo | Aceptada (traducciones en revisión) |

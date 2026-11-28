@@ -87,6 +87,28 @@ try {
 
   if (SHOTS_DIR) await page.screenshot({ path: `${SHOTS_DIR}/admin-contenidos.png` });
 
+  await step('idiomas: traducir la portada al inglés (sin campos compartidos, con el español como referencia)', async () => {
+    await page.getByRole('button', { name: 'English', exact: true }).click();
+    await page.getByText(/Traducción al English: lo que no traduzcas se muestra en español/).waitFor();
+    const nav = page.getByRole('navigation', { name: 'Secciones' });
+    assert.equal(await nav.getByRole('button', { name: 'Ajustes generales' }).count(), 0, 'los ajustes no se traducen');
+    assert.equal(await nav.getByRole('button', { name: 'Marca' }).count(), 0, 'la marca no se traduce');
+    await nav.getByRole('button', { name: /Portada \(hero\)/ }).click();
+    // El seed ya cargó el BORRADOR en inglés (prisma/i18n): el campo viene traducido.
+    const title = page.getByLabel('Titular');
+    assert.equal(await title.inputValue(), 'Comprehensive property management and asset care in Uruguay');
+    // Lo compartido no se edita por idioma.
+    assert.equal(await page.getByLabel('Imagen de fondo').count(), 0, 'la imagen no se edita al traducir');
+    const ref = await page.locator(`#${await title.getAttribute('aria-describedby')}`).innerText();
+    assert.match(ref, /^Español: /);
+    await title.fill('Comprehensive property management in Uruguay');
+    await page.getByRole('button', { name: 'Guardar borrador' }).first().click();
+    await page.getByText('Guardado en borrador.').first().waitFor();
+    if (SHOTS_DIR) await page.screenshot({ path: `${SHOTS_DIR}/admin-traduccion.png`, fullPage: true });
+    await page.getByRole('button', { name: 'Español', exact: true }).click();
+    await page.getByRole('navigation', { name: 'Secciones' }).getByRole('button', { name: 'Ajustes generales' }).waitFor();
+  });
+
   await step('imágenes: carga masiva con arrastrar y soltar, miniaturas, validaciones, confirmación y 5 WebP por imagen', async () => {
     const { readFile } = await import('node:fs/promises');
     const img = (name) => readFile(new URL(`../public/img/${name}`, import.meta.url));
@@ -258,6 +280,10 @@ try {
     assert.equal(cov.baseLabel, 'Base de prueba (centro)');
     const content = await (await fetch(`${API_URL}/public/content`)).json();
     assert.equal(content.content.sections.hero.cta, 'Solicitar diagnóstico gratuito');
+    // Idiomas: la traducción de la portada llega a la publicación; lo demás, en español.
+    assert.equal(content.content.translations.en.sections.hero.title, 'Comprehensive property management in Uruguay');
+    assert.equal(content.content.translations.en.sections.hero.cta, 'Request a proposal', 'borrador del seed');
+    assert.equal(content.content.translations.de.sections.seo.title, 'Immobilienverwaltung und -betreuung in Uruguay');
     // La publicación lleva la imagen subida con su texto alternativo y su carpeta pública.
     assert.equal(content.content.sections.hero.image, `media:${uploadedId}`);
     assert.equal(content.content.media[uploadedId].alt, 'Casa de prueba frente al mar');

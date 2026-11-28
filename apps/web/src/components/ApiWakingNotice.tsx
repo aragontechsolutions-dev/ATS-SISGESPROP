@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { apiWaking } from '../api';
+import { ui } from '../i18n';
 
 /**
  * Aviso mientras la API "despierta" (plan gratuito de Render, ver api.ts). Va dentro de una zona
@@ -10,7 +11,7 @@ export function ApiWakingNotice() {
   if (!waking) return null;
   return (
     <p className="text-sm text-text-secondary" role="status" data-testid="api-waking">
-      Conectando con el servidor… la primera vez puede tardar hasta un minuto.
+      {ui.waking}
     </p>
   );
 }

@@ -80,12 +80,13 @@ export function TextField(props: {
   return (
     <div>
       <label htmlFor={id} className="label">{label}</label>
+      {/* La ayuda (p. ej. el texto original al traducir) queda asociada al campo: la lee el lector de pantalla. */}
       {multiline ? (
-        <textarea id={id} className="field" rows={3} value={value} maxLength={maxLength} required={required} onChange={(e) => onChange(e.target.value)} />
+        <textarea id={id} className="field" rows={3} value={value} maxLength={maxLength} required={required} aria-describedby={hint ? `${id}-ayuda` : undefined} onChange={(e) => onChange(e.target.value)} />
       ) : (
-        <input id={id} className="field" type={type} inputMode={inputMode} value={value} maxLength={maxLength} required={required} onChange={(e) => onChange(e.target.value)} />
+        <input id={id} className="field" type={type} inputMode={inputMode} value={value} maxLength={maxLength} required={required} aria-describedby={hint ? `${id}-ayuda` : undefined} onChange={(e) => onChange(e.target.value)} />
       )}
-      {hint && <p className="mt-1 text-xs text-text-secondary">{hint}</p>}
+      {hint && <p id={`${id}-ayuda`} className="mt-1 text-xs text-text-secondary">{hint}</p>}
     </div>
   );
 }

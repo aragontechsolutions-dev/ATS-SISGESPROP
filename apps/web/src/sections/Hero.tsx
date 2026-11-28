@@ -1,5 +1,6 @@
 import { content } from '../content';
 import { SiteImage } from '../components/SiteImage';
+import { ui } from '../i18n';
 
 /**
  * Portada. Con imagen (elegida en el panel): foto de fondo con capa verde bosque al 85 % para
@@ -38,13 +39,15 @@ export function Hero() {
             <a href="#contacto" className="btn bg-background text-primary hover:bg-surface">
               {hero.cta}
             </a>
-            <a href="#cotizador" className="btn-on-dark">
-              {hero.secondaryCta}
-            </a>
+            {content.showQuoter && (
+              <a href="#cotizador" className="btn-on-dark">
+                {hero.secondaryCta}
+              </a>
+            )}
           </div>
           {hero.slogan && <p className="mt-8 text-lg font-semibold tracking-wide">{hero.slogan}</p>}
           {hero.badges.length > 0 && (
-            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm" aria-label="Garantías">
+            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm" aria-label={ui.hero.badgesAria}>
               {hero.badges.map((badge) => (
                 <li key={badge} className="flex items-center gap-2">
                   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" strokeWidth="2.5">

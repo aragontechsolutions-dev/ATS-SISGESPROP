@@ -524,6 +524,17 @@ todavía no está activada" y la web sigue con las imágenes incluidas. Detalle 
 Los nombres de los menús de Supabase son los que conocemos a la fecha. Si alguno no coincide, el
 paso equivalente está en la sección *Storage* y en *API Keys* del proyecto.
 
+### 7.3 Después de desplegar los idiomas (Etapa L, 28/11/2026)
+
+- El build de Render aplica la migración `20261128000000_i18n_contenido` (solo agrega columnas y una
+  tabla) y el seed carga el **borrador** de las traducciones al inglés, portugués y alemán. Cada
+  sección se traduce solo si su texto en español sigue siendo el original: las que el cliente editó
+  quedan "sin traducir" (se ven en español) hasta traducirlas en el panel.
+- En el panel: revisar **Contenidos** en cada pestaña de idioma y **Publicar**. Vercel genera
+  `privatgp.com/en/`, `/pt/` y `/de/`.
+- El cotizador sigue **oculto** (Ajustes → "Mostrar el cotizador", [ADR-022](adr/ADR-022-interruptor-del-cotizador.md)).
+- No hay variables nuevas en Render ni en Vercel.
+
 ## 8. Verificación final (smoke test)
 
 - [ ] `https://privatgp.com` carga con candado y `https://www.privatgp.com` redirige.
