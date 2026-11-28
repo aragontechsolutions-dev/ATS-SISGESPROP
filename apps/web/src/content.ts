@@ -15,6 +15,11 @@
 
 import type { ImageKey, MediaRef } from './images';
 import { DEFAULT_LOCALE, setLocale, UI, type Locale } from './i18n';
+// Textos del seed (originales y borrador de traducción): la misma fuente que carga la base.
+import I18N_ES from '../../api/prisma/i18n/es.json';
+import I18N_EN from '../../api/prisma/i18n/en.json';
+import I18N_PT from '../../api/prisma/i18n/pt.json';
+import I18N_DE from '../../api/prisma/i18n/de.json';
 
 export interface PropertyTypeOption {
   code: string;
@@ -115,7 +120,8 @@ const BASE_PROPERTY_TYPES: PropertyTypeOption[] = [
 ];
 
 const FALLBACK_CONTENT: SiteContent = {
-  provisional: true,
+  /** Aprobado por el cliente (28/11/2026): sin aviso de vista previa y la web se puede indexar. */
+  provisional: false,
   showQuoter: false,
   media: {},
   /** Nombre confirmado por el cliente (P-1). Logo y dominio: pendientes. */
@@ -172,35 +178,8 @@ const FALLBACK_CONTENT: SiteContent = {
     eyebrow: 'Servicios',
     title: "Tres niveles de contratación, según lo que necesita tu propiedad",
     intro: "Niveles simples y comparables, que se completan con servicios complementarios. Cada propuesta se adapta a las necesidades de tu propiedad.",
-    levels: [
-      {
-        level: 1,
-        name: 'Cuidador / Control periódico',
-        description: 'Ideal para casas cerradas.',
-        items: ['Rondas de inspección', 'Control post-temporada', 'Custodia de llaves', 'Aviso inmediato'],
-      },
-      {
-        level: 2,
-        name: 'Administración integral',
-        description: 'Operativa y finanzas al día, con rendición de cuentas mensual.',
-        items: [
-          'Pago puntual de UTE, OSE, Contribución Inmobiliaria e Impuesto de Primaria',
-          'Gestión de personal en BPS',
-          'Rendición de cuentas mensual',
-        ],
-      },
-      {
-        level: 3,
-        name: 'Property Management técnico',
-        description: 'Todo lo anterior, con la mirada técnica de un arquitecto.',
-        items: [
-          'Relevamiento inicial de patologías',
-          'Plan de mantenimiento preventivo a 24 meses',
-          'Presupuesto anual proyectado',
-          'Dirección de obras menores o reformas',
-        ],
-      },
-    ],
+    // Los mismos niveles que carga el seed en la base (fuente única: prisma/i18n/es.json).
+    levels: I18N_ES.levels as ServiceLevelContent[],
   },
   complementary: {
     "eyebrow": "Servicios complementarios",
@@ -573,9 +552,61 @@ function fromPublished(p: PublishedContent, l: Locale): SiteContent {
   };
 }
 
-/** Contenido en el idioma pedido: las traducciones publicadas desde el panel (o el español). */
+/** Campos comunes a todos los idiomas: siempre los del español (como en la API, ADR-023). */
+const SHARED_KEYS = new Set(['image', 'href', 'phone', 'whatsapp', 'email']);
+
+/** Textos de la traducción con lo compartido del español (listas: ítem a ítem por posición). */
+function mergeShared<T>(es: T, tr: unknown): T {
+  if (Array.isArray(es)) {
+    if (!Array.isArray(tr)) return es;
+    if (es.every((x) => x && typeof x === 'object')) return tr.map((item, i) => mergeShared(es[i] ?? item, item)) as T;
+    return tr as T;
+  }
+  if (es && typeof es === 'object') {
+    if (!tr || typeof tr !== 'object') return es;
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(es)) {
+      out[k] = SHARED_KEYS.has(k) || !(k in tr) ? v : mergeShared(v, (tr as Record<string, unknown>)[k]);
+    }
+    return out as T;
+  }
+  return (typeof tr === typeof es ? tr : es) as T;
+}
+
+type SeedTranslation = typeof I18N_EN;
+const SEED_TRANSLATIONS: Record<Exclude<Locale, 'es'>, SeedTranslation> = { en: I18N_EN, pt: I18N_PT, de: I18N_DE };
+
+/**
+ * Respaldo SIN publicación (p. ej. antes de publicar por primera vez desde el panel): en otros
+ * idiomas se arma con el borrador de traducciones del seed (prisma/i18n), así la web nunca muestra
+ * los textos editables en español en /en/, /pt/ o /de/.
+ */
+function fallbackFor(l: Locale): SiteContent {
+  if (l === 'es') return FALLBACK_CONTENT;
+  const tr = SEED_TRANSLATIONS[l];
+  const f = FALLBACK_CONTENT;
+  const t = tr.sections;
+  const catOf = (es: string) => (tr.faqCategories as Record<string, string>)[es] ?? es;
+  return {
+    ...f,
+    seo: mergeShared(f.seo, t.seo),
+    nav: mergeShared(f.nav, t.nav.items),
+    hero: mergeShared(f.hero, t.hero),
+    services: { ...mergeShared({ eyebrow: f.services.eyebrow, title: f.services.title, intro: f.services.intro }, t.services), levels: tr.levels as ServiceLevelContent[] },
+    complementary: mergeShared(f.complementary, t.complementary),
+    bitacora: mergeShared(f.bitacora, t.bitacora),
+    transparency: mergeShared(f.transparency, t.transparency),
+    coverage: mergeShared(f.coverage, t.coverage),
+    quoter: mergeShared(f.quoter, t.quoter),
+    contact: mergeShared(f.contact, t.contact),
+    faqSection: mergeShared(f.faqSection, t.faqsection),
+    faq: tr.faq.map((q, i) => ({ category: catOf(I18N_ES.faq[i]?.category ?? ''), question: q.question, answer: q.answer })),
+  };
+}
+
+/** Contenido en el idioma pedido: las traducciones publicadas desde el panel (o el respaldo). */
 function buildContent(l: Locale): SiteContent {
-  return published ? fromPublished(published, l) : FALLBACK_CONTENT;
+  return published ? fromPublished(published, l) : fallbackFor(l);
 }
 
 /** Enlaces del menú: sin "Cotizador" mientras el cotizador esté oculto. */

@@ -736,3 +736,29 @@ Verificado también que al encender el interruptor todo vuelve.
   - El formulario respeta "reducir movimiento" del sistema (sin desplazamiento animado entre etapas;
     mejora de accesibilidad), y las pruebas corren con esa preferencia.
 
+
+## 2026-11-28 – Landing traducida por completo sin publicación y sin aviso de vista previa
+
+**Pedido:** en `/en/`, `/pt/` y `/de/` de producción solo se traducían los textos fijos y el aviso de vista
+previa; el resto seguía en español. El cliente aprobó la landing: quitar el aviso.
+
+**Causa:** en producción todavía no hay ninguna publicación (`/public/content` responde 404). La web
+usa entonces su contenido de respaldo (`apps/web/src/content.ts`), que estaba solo en español. Las
+traducciones del panel solo llegan a la web al **publicar**.
+
+**Hecho:**
+1. El respaldo de cada idioma se arma con el borrador del seed (`apps/api/prisma/i18n/*.json`):
+   portada, menú, servicios y niveles, complementarios, bitácora, transparencia, cobertura, contacto,
+   preguntas frecuentes (con categorías traducidas) y SEO. Lo compartido sale del español.
+2. Los niveles de servicio del respaldo salen de `es.json` (antes estaban duplicados en el código y no
+   coincidían con la base).
+3. `provisional: false` en el respaldo: sin aviso y sin `noindex`.
+4. Prueba de la landing: comprueba que no hay aviso ni `noindex`, y que `/en/`, `/pt/` y `/de/` sin
+   publicación muestran portada, menú, niveles y preguntas traducidos, sin textos del español.
+
+**Acción en producción (panel):** *Contenidos → Ajustes generales* → desmarcar **"Contenido
+provisorio"**, revisar cada pestaña de idioma y **Publicar**. Si no se desmarca, el aviso vuelve con la
+primera publicación, porque en la base sigue marcado.
+
+**Seguridad:** no cambia la superficie: los JSON son textos fijos del repositorio, se importan en el
+build y React los escapa al mostrarlos. Sin datos nuevos ni dependencias nuevas.

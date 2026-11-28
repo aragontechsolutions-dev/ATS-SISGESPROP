@@ -107,8 +107,9 @@ try {
     assert.equal(await faq.getByRole('button').count(), 7, 'cerradas, solo se ven las 7 categorías');
   });
 
-  await step('banner de contenido provisorio y "Acceso clientes" deshabilitado', async () => {
-    await page.getByText('Contenido provisorio').waitFor();
+  await step('sin aviso de vista previa (aprobado por el cliente, indexable) y "Acceso clientes" deshabilitado', async () => {
+    assert.equal(await page.getByText('Contenido provisorio').count(), 0, 'no debe verse el aviso de vista previa');
+    assert.equal(await page.locator('meta[name="robots"]').count(), 0, 'la landing aprobada no lleva noindex');
     // En el encabezado se muestra desde 2xl (1536 px): con 7 enlaces no entra a 1280 px.
     await page.setViewportSize({ width: 1600, height: 900 });
     const access = page.locator('header [aria-disabled="true"]').first();
@@ -117,6 +118,28 @@ try {
     const box = await access.boundingBox();
     assert.ok(box.height < 56, `el botón ocupa más de una línea (${box.height}px)`);
     await page.setViewportSize({ width: 1366, height: 900 });
+  });
+
+  await step('idiomas SIN publicación: /en/, /pt/ y /de/ salen traducidos por completo (respaldo del seed)', async () => {
+    // Caso real de producción (28/11/2026): sin ninguna publicación, solo se traducían los textos fijos.
+    const expect = {
+      '/en/': { h1: 'Comprehensive property management and asset care in Uruguay', nav: 'Services', level: 'Caretaker / Periodic checks', faq: 'Costs and contracts' },
+      '/pt/': { h1: 'Gestão completa e conservação patrimonial de imóveis no Uruguai', nav: 'Serviços', level: 'Caseiro / Controle periódico', faq: 'Custos e contratação' },
+      '/de/': { h1: 'Umfassende Verwaltung und Werterhaltung von Immobilien in Uruguay', nav: 'Leistungen', level: 'Hausbetreuung / Regelmäßige Kontrolle', faq: 'Kosten und Vertrag' },
+    };
+    const p2 = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+    for (const [path, e] of Object.entries(expect)) {
+      await p2.goto(`${WEB_URL}${path}`, { waitUntil: 'networkidle' });
+      assert.equal((await p2.locator('h1').innerText()).trim(), e.h1, path);
+      await p2.locator('header nav').getByRole('link', { name: e.nav, exact: true }).waitFor();
+      await p2.getByRole('heading', { level: 3, name: e.level }).waitFor();
+      await p2.getByTestId('faq').getByRole('button', { name: e.faq }).waitFor();
+      const body = await p2.locator('main').innerText();
+      for (const es of ['Gestión integral y conservación patrimonial', 'Prestaciones que se suman a cualquier nivel', 'Transparencia operativa', 'Costos y contratación']) {
+        assert.ok(!body.includes(es), `texto en español en ${path}: "${es}"`);
+      }
+    }
+    await p2.close();
   });
 
   await step('sin scroll horizontal en anchos de escritorio (1024 a 1920 px)', async () => {
